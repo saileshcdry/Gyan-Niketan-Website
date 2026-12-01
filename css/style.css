@@ -2080,6 +2080,47 @@ p  { margin: 0 0 1em; }
 }
 
 /* =========================================================
+   30b. FORM STATUS + LETTERHEAD ATTACHMENT
+   ========================================================= */
+
+.form-status {
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: .92rem;
+  border-left: 4px solid var(--gray-300, #d1d5db);
+  background: var(--gray-50, #f7f8fa);
+  color: var(--text);
+}
+.form-status.is-ok   { background: var(--ok-bg); color: var(--ok); border-left-color: var(--ok); }
+.form-status.is-error { background: #fdecec; color: #a01818; border-left-color: #c62828; }
+.form-status.is-info { background: #eef4ff; color: #1a3f75; border-left-color: #1a3f75; }
+
+.field input.is-invalid,
+.field select.is-invalid,
+.field textarea.is-invalid {
+  border-color: #c62828;
+  box-shadow: 0 0 0 3px rgba(198, 40, 40, .12);
+}
+
+/* Download link for a notice attachment (e.g. exam routine CSV) */
+.letterhead-attachment {
+  margin-top: 14px;
+  font-size: .82rem;
+}
+.letterhead-attachment a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--navy);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+}
+.letterhead-attachment .ic { width: 16px; height: 16px; }
+
+/* =========================================================
    31. PRINT
    ========================================================= */
 @media print {

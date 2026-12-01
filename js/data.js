@@ -1,5 +1,4 @@
 /* data.js — loads notices + gallery from /data/*.json.
-   Falls back to legacy window.NOTICES / window.GALLERY if fetch fails (file://).
 
    Both datasets are normalised on the way in, so legacy-shaped entries
    (old admin schema, old gallery categories, nested titles) still render
@@ -53,24 +52,33 @@
   window.loadGNData = function () {
     if (cache) return Promise.resolve(cache);
 
+    /* `degraded` lets the page distinguish "no notices yet" from
+       "the JSON could not be fetched", so it can show an honest
+       message instead of a silently empty board. */
+    var degraded = false;
+
+    function unavailable() {
+      degraded = true;
+    }
+
     var noticesP = fetchJSON('data/notices.json')
       .then(function (arr) { return (arr || []).map(normalizeNotice); })
-      .catch(function () {
-        return Array.isArray(window.NOTICES)
-          ? window.NOTICES.map(normalizeNotice)
-          : [];
+      .catch(function (err) {
+        unavailable();
+        if (window.console && console.warn) console.warn('[GN] notices unavailable:', err);
+        return [];
       });
 
     var galleryP = fetchJSON('data/gallery.json')
       .then(function (arr) { return (arr || []).map(normalizeGallery); })
-      .catch(function () {
-        return Array.isArray(window.GALLERY)
-          ? window.GALLERY.map(normalizeGallery)
-          : [];
+      .catch(function (err) {
+        unavailable();
+        if (window.console && console.warn) console.warn('[GN] gallery unavailable:', err);
+        return [];
       });
 
     return Promise.all([noticesP, galleryP]).then(function (arr) {
-      cache = { notices: arr[0], gallery: arr[1] };
+      cache = { notices: arr[0], gallery: arr[1], degraded: degraded };
       return cache;
     });
   };

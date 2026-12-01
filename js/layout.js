@@ -135,7 +135,7 @@
       /* ---------- Main header row ---------- */
       + '<div class="container header-inner">'
       +   '<a class="brand" href="index.html">'
-      +     '<img class="brand-logo" src="GNlogo.jpg" '
+      +     '<img class="brand-logo" src="GNlogo.webp" '
       +       'alt="Gyan Niketan English Secondary School logo" '
       +       'width="52" height="52">'
       +     '<span class="brand-text">'
@@ -176,7 +176,7 @@
 
       +   '<div class="footer-col">'
       +     '<a class="brand brand-footer" href="index.html">'
-      +       '<img class="brand-logo" src="GNlogo.jpg" alt="" width="52" height="52">'
+      +       '<img class="brand-logo" src="GNlogo.webp" alt="" width="52" height="52">'
       +       '<span class="brand-text">'
       +         '<strong>Gyan Niketan</strong>'
       +         '<small data-i18n="brand.sub">English Secondary School</small>'

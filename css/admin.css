@@ -113,3 +113,5 @@
 .admin-login button { margin-top: 20px; }
 .admin-login .help { font-size: .82rem; color: var(--gray-500); margin-top: 8px; }
 .admin-login ol { font-size: .88rem; color: var(--gray-700); padding-left: 20px; }
+/* Broken/unreachable thumbnails (replaces the old inline onerror handler) */
+.thumb img.is-missing { opacity: .3; }

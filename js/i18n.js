@@ -10,7 +10,6 @@ const TRANSLATIONS = {
      ======================================================= */
   en: {
     /* meta & brand */
-    'meta.title': 'Gyan Niketan English Secondary School | Badan Nagar, Parsa-32',
     'brand.sub': 'English Secondary School',
 
     /* navigation */
@@ -221,7 +220,6 @@ const TRANSLATIONS = {
     'admis.fees.li2': 'Sibling discounts available for two or more children from the same family.',
     'admis.fees.li3': 'Merit scholarships for academically outstanding students of Classes 8–10.',
     'admis.fees.li4': 'Support for children from economically disadvantaged families.',
-    'admis.download': 'Download Prospectus (PDF)',
     'admis.steps.tag': 'How to Apply',
     'admis.steps.title': 'Four Simple Steps',
     'admis.steps.s1.t': 'Submit Enquiry', 'admis.steps.s1.d': 'Fill the online form or visit the school office.',
@@ -261,7 +259,21 @@ const TRANSLATIONS = {
     'notice.print': 'Print',
     'notice.close': 'Close',
     'notice.schedule': 'Schedule',
-    'notice.no.schedule': 'No schedule attached yet.',
+    'notice.title': 'Notice',
+    'notice.date': 'Date',
+    'notice.time': 'Time',
+    'notice.subject': 'Subject',
+    'notice.grade': 'Grade',
+    'notice.download': 'Download routine (CSV)',
+    'notice.schedule.note': 'All students must be present at the examination hall at the scheduled time. Any change to this routine will be notified by the school office.',
+    'notices.load.error': 'Notices could not be loaded. Please refresh the page — if the problem continues, contact the school office.',
+
+    /* forms */
+    'form.error.required': 'Please fill in the highlighted fields.',
+    'form.error.email': 'Please enter a valid email address.',
+    'form.sending': 'Sending…',
+    'form.error.send': 'Your message could not be sent. Please call us or try again later.',
+    'form.mailto.success': 'Your email app has opened with the message ready to send — press Send to deliver it. If nothing opened, call {phone} or email {email}.',
 
     /* Contact page */
     'cont.hero.tag': 'Contact Us',
@@ -303,7 +315,6 @@ const TRANSLATIONS = {
      NEPALI
      ======================================================= */
   np: {
-    'meta.title': 'ज्ञान निकेतन इङ्लिश माध्यमिक विद्यालय | बदन नगर, पर्सा-३२',
     'brand.sub': 'इङ्लिश माध्यमिक विद्यालय',
 
     'nav.home': 'गृहपृष्ठ',
@@ -501,7 +512,6 @@ const TRANSLATIONS = {
     'admis.fees.li2': 'एउटै परिवारका दुई वा बढी बालबालिकालाई छुट।',
     'admis.fees.li3': 'कक्षा ८–१० का उत्कृष्ट विद्यार्थीलाई मेरिट छात्रवृत्ति।',
     'admis.fees.li4': 'आर्थिक रूपमा कमजोर परिवारका बालबालिकालाई सहयोग।',
-    'admis.download': 'विवरण पुस्तिका डाउनलोड गर्नुहोस् (PDF)',
     'admis.steps.tag': 'कसरी आवेदन गर्ने',
     'admis.steps.title': 'चार सरल चरणहरू',
     'admis.steps.s1.t': 'जिज्ञासा पठाउनुहोस्',  'admis.steps.s1.d': 'अनलाइन फारम भर्नुहोस् वा विद्यालयमा आउनुहोस्।',
@@ -538,7 +548,21 @@ const TRANSLATIONS = {
     'notice.print': 'प्रिन्ट',
     'notice.close': 'बन्द',
     'notice.schedule': 'तालिका',
-    'notice.no.schedule': 'अहिलेसम्म कुनै तालिका संलग्न छैन।',
+    'notice.title': 'सूचना',
+    'notice.date': 'मिति',
+    'notice.time': 'समय',
+    'notice.subject': 'विषय',
+    'notice.grade': 'कक्षा',
+    'notice.download': 'तालिका डाउनलोड गर्नुहोस् (CSV)',
+    'notice.schedule.note': 'सबै विद्यार्थीहरूले तोकिएको समयमा परीक्षा केन्द्रमा उपस्थित हुनुपर्नेछ। परीक्षा तालिकामा कुनै परिवर्तन भएमा विद्यालयले जानकारी गराउनेछ।',
+    'notices.load.error': 'सूचना लोड गर्न सकिएन। कृपया पृष्ठ पुनः लोड गर्नुहोस् — समस्या रहिरहेमा विद्यालय कार्यालयमा सम्पर्क गर्नुहोस्।',
+
+    /* forms */
+    'form.error.required': 'कृपया चिन्ह लगाइएका फाँटहरू भर्नुहोस्।',
+    'form.error.email': 'कृपया सही इमेल ठेगाना लेख्नुहोस्।',
+    'form.sending': 'पठाइँदै…',
+    'form.error.send': 'तपाईंको सन्देश पठाउन सकिएन। कृपया फोन गर्नुहोस् वा पछि पुनः प्रयास गर्नुहोस्।',
+    'form.mailto.success': 'तपाईंको इमेल एप खुल्यो र सन्देश पठाउन तयार छ — पठाउन Send थिच्नुहोस्। नखुलेमा {phone} मा फोन गर्नुहोस् वा {email} मा इमेल गर्नुहोस्।',
 
     'cont.hero.tag': 'सम्पर्क',
     'cont.hero.title': 'तपाईंको कुरा सुन्न चाहन्छौं',
@@ -577,25 +601,46 @@ const TRANSLATIONS = {
 
 /* =========================================================
    Language runtime
+   ---------------------------------------------------------
+   Exposed two ways on purpose:
+     • window.GN_I18N  — the supported API for page scripts.
+     • globals t() / applyLanguage() / currentLang — kept for
+       backwards compatibility with older snippets.
+   Note: `currentLang` is declared with `let`, so it is NOT a
+   property of `window`. Scripts must go through GN_I18N rather
+   than reading window.currentLang (which is always undefined).
    ========================================================= */
-let currentLang = (typeof localStorage !== 'undefined' && localStorage.getItem('gn-lang')) || 'en';
+
+var LANG_KEY = 'gn-lang';
+
+function readStoredLang() {
+  try {
+    var saved = localStorage.getItem(LANG_KEY);
+    return (saved && TRANSLATIONS[saved]) ? saved : 'en';
+  } catch (e) {
+    return 'en';
+  }
+}
+
+var currentLang = readStoredLang();
 
 function t(key) {
-  const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+  if (!key) return '';
+  var dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
   return dict[key] || TRANSLATIONS.en[key] || key;
 }
 
 function applyLanguage(lang) {
   if (!TRANSLATIONS[lang]) lang = 'en';
   currentLang = lang;
-  try { localStorage.setItem('gn-lang', lang); } catch (e) {}
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
 
   document.documentElement.lang = (lang === 'np') ? 'ne' : 'en';
   document.documentElement.setAttribute('data-lang', lang);
 
   // Translate every element with data-i18n="key"
   document.querySelectorAll('[data-i18n]').forEach(function (el) {
-    const val = t(el.getAttribute('data-i18n'));
+    var val = t(el.getAttribute('data-i18n'));
     if (val) el.textContent = val;
   });
 
@@ -603,31 +648,41 @@ function applyLanguage(lang) {
   // Example: <input data-i18n-attr="placeholder:noti.search">
   document.querySelectorAll('[data-i18n-attr]').forEach(function (el) {
     el.getAttribute('data-i18n-attr').split(',').forEach(function (pair) {
-      const parts = pair.split(':');
+      var parts = pair.split(':');
       if (parts.length === 2) {
-        const attr = parts[0].trim();
-        const key  = parts[1].trim();
-        const val  = t(key);
-        if (attr && val) el.setAttribute(attr, val);
+        var attr = parts[0].trim();
+        var key = parts[1].trim();
+        var val2 = t(key);
+        if (attr && val2) el.setAttribute(attr, val2);
       }
     });
   });
 
   // Swap the language switcher icon + label
-  const label = document.getElementById('lang-label');
-  const flag  = document.querySelector('.lang-toggle .lang-flag');
-  const globe = document.querySelector('.lang-toggle .lang-globe');
+  var label = document.getElementById('lang-label');
+  var flag = document.querySelector('.lang-toggle .lang-flag');
+  var globe = document.querySelector('.lang-toggle .lang-globe');
 
   if (lang === 'en') {
     if (label) label.textContent = 'नेपाली';
-    if (flag)  flag.hidden  = false;
+    if (flag) flag.hidden = false;
     if (globe) globe.hidden = true;
   } else {
     if (label) label.textContent = 'English';
-    if (flag)  flag.hidden  = true;
+    if (flag) flag.hidden = true;
     if (globe) globe.hidden = false;
   }
 
   // Notify listeners (main.js re-renders notices, gallery, etc.)
   document.dispatchEvent(new CustomEvent('languagechange', { detail: { lang: lang } }));
 }
+
+window.GN_I18N = {
+  t: t,
+  applyLanguage: applyLanguage,
+  getLang: function () { return currentLang; },
+  setLang: function (lang) { applyLanguage(lang); },
+  toggle: function () { applyLanguage(currentLang === 'en' ? 'np' : 'en'); },
+  has: function (key) { return !!TRANSLATIONS.en[key]; },
+  languages: Object.keys(TRANSLATIONS)
+};

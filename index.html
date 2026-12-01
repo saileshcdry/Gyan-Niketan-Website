@@ -2,21 +2,33 @@
 <html lang="en" data-lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0A2342">
 <title>Gyan Niketan English Secondary School | Badan Nagar, Parsa-32</title>
 <meta name="description" content="Gyan Niketan English Secondary School, Badan Nagar, Parsa-32, Nepal. Quality English-medium education from Nursery to Secondary.">
-<meta name="keywords" content="English Boarding School in Parsa, school in Jeetpur, Gyan Niketan, Badan Nagar school, English medium school Nepal">
-<meta name="theme-color" content="#0A2342">
 <link rel="canonical" href="https://saileshcdry.github.io/Gyan-Niketan-Website/">
-
 <meta property="og:type" content="website">
-<meta property="og:title" content="Gyan Niketan English Secondary School">
-<meta property="og:description" content="Quality English-medium education in Badan Nagar, Parsa-32, Nepal.">
+<meta property="og:site_name" content="Gyan Niketan English Secondary School">
+<meta property="og:title" content="Gyan Niketan English Secondary School | Badan Nagar, Parsa-32">
+<meta property="og:description" content="Gyan Niketan English Secondary School, Badan Nagar, Parsa-32, Nepal. Quality English-medium education from Nursery to Secondary.">
 <meta property="og:url" content="https://saileshcdry.github.io/Gyan-Niketan-Website/">
 <meta property="og:image" content="https://saileshcdry.github.io/Gyan-Niketan-Website/Homepage.jpg">
+<meta property="og:image:alt" content="Gyan Niketan English Secondary School, Badan Nagar, Parsa-32">
+<meta property="og:locale" content="en_NP">
+<meta property="og:locale:alternate" content="ne_NP">
 <meta name="twitter:card" content="summary_large_image">
-
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="twitter:title" content="Gyan Niketan English Secondary School | Badan Nagar, Parsa-32">
+<meta name="twitter:description" content="Gyan Niketan English Secondary School, Badan Nagar, Parsa-32, Nepal. Quality English-medium education from Nursery to Secondary.">
+<meta name="twitter:image" content="https://saileshcdry.github.io/Gyan-Niketan-Website/Homepage.jpg">
+<meta name="keywords" content="English Boarding School in Parsa, school in Jeetpur, Gyan Niketan, Badan Nagar school, English medium school Nepal">
+<link rel="preload" as="image" href="Homepage-1280.webp" type="image/webp"
+      imagesrcset="Homepage-800.webp 800w, Homepage-1280.webp 1280w" imagesizes="100vw">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
@@ -59,7 +71,13 @@
   <section class="hero hero-with-photo">
 
     <div class="hero-media" aria-hidden="true">
-      <img class="hero-photo" src="Homepage.jpg" alt="">
+      <picture>
+        <source type="image/webp"
+                srcset="Homepage-800.webp 800w, Homepage-1280.webp 1280w"
+                sizes="(max-width: 900px) 100vw, 1280px">
+        <img class="hero-photo" src="Homepage.jpg" alt="" width="1280" height="960"
+             fetchpriority="high" decoding="async">
+      </picture>
       <div class="hero-photo-overlay"></div>
     </div>
 
@@ -228,7 +246,7 @@
       </div>
       <div class="cta-band-actions">
         <a href="admissions.html" class="btn btn-gold btn-lg" data-i18n="cta.apply">Apply for Admission</a>
-        <a href="tel:+9779809135044" class="btn btn-ghost btn-lg">Call +977-9809135044</a>
+        <a href="tel:+9779809135044" class="btn btn-ghost btn-lg" data-i18n="band.call">Call +977-9809135044</a>
       </div>
     </div>
   </section>

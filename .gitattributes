@@ -1,0 +1,5 @@
+# Keep every text file LF so diffs stay readable (team.html slipped in as CRLF).
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.webp binary

@@ -1,24 +1,146 @@
 /* =========================================================
-   main.js — Page logic + letterhead modal + gallery lightbox
+   main.js — page logic + letterhead notice modal + gallery lightbox
+   ---------------------------------------------------------
+   Every subsystem is initialised through guard(), so a failure in
+   one of them (e.g. a blocked JSON fetch) cannot stop the rest of
+   the page from working. No subsystem depends on another script
+   having created an implicit global: i18n goes through
+   window.GN_I18N and contact details through window.GN_LAYOUT.
    ========================================================= */
-document.addEventListener('DOMContentLoaded', function () {
+(function () {
+  'use strict';
 
-  /* ---------- 1. Inject header & footer ---------- */
-  var activePage = document.body.dataset.page || 'home';
-  var headerMount = document.getElementById('header-mount');
-  var footerMount = document.getElementById('footer-mount');
-  if (headerMount && window.GN_LAYOUT) headerMount.innerHTML = window.GN_LAYOUT.headerHTML(activePage);
-  if (footerMount && window.GN_LAYOUT) footerMount.innerHTML = window.GN_LAYOUT.footerHTML();
+  /* ---------------------------------------------------------
+     0. Environment helpers
+     --------------------------------------------------------- */
 
-  /* ---------- 2. Language ---------- */
-  applyLanguage(typeof currentLang !== 'undefined' ? currentLang : 'en');
+  var I18N = window.GN_I18N || null;
 
-  /* ---------- 3. Mobile nav ---------- */
-  (function () {
+  function t(key) {
+    if (I18N) return I18N.t(key);
+    return key || '';
+  }
+
+  function lang() {
+    return I18N ? I18N.getLang() : 'en';
+  }
+
+  function setLang(l) {
+    if (I18N) I18N.applyLanguage(l);
+  }
+
+  /* Single source of truth for school contact details (js/layout.js). */
+  var SCHOOL = (window.GN_LAYOUT && window.GN_LAYOUT.CONTACT) || {
+    phoneDisplay: '',
+    phoneHref: '',
+    email: ''
+  };
+
+  /* Enquiry forms: leave empty to hand the enquiry to the school
+     mailbox through mailto: (works with no backend, nothing is lost).
+     Set this to a form service / Cloudflare Worker URL to POST JSON
+     instead — see README "Enquiry forms". */
+  var FORM_ENDPOINT = '';
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function guard(label, fn) {
+    try {
+      fn();
+    } catch (err) {
+      if (window.console && console.error) console.error('[GN] ' + label + ' failed:', err);
+    }
+  }
+
+  function forEach(list, fn) {
+    Array.prototype.forEach.call(list || [], fn);
+  }
+
+  /* ---------------------------------------------------------
+     1. Overlay plumbing — focus trap, inert background
+     --------------------------------------------------------- */
+
+  var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), ' +
+                  'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  function inertBackground(on, overlay) {
+    var kids = document.body.children;
+    for (var i = 0; i < kids.length; i++) {
+      var el = kids[i];
+      if (el === overlay || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+      if (on) {
+        el.setAttribute('inert', '');
+        el.setAttribute('aria-hidden', 'true');
+      } else {
+        el.removeAttribute('inert');
+        el.removeAttribute('aria-hidden');
+      }
+    }
+  }
+
+  /* Keeps Tab inside `root` and restores focus to the opener on release. */
+  function trapFocus(root) {
+    var previous = document.activeElement;
+
+    function onKeydown(e) {
+      if (e.key !== 'Tab') return;
+      var items = root.querySelectorAll(FOCUSABLE);
+      if (!items.length) return;
+      var first = items[0];
+      var last = items[items.length - 1];
+      var active = document.activeElement;
+      if (e.shiftKey) {
+        if (active === first || !root.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !root.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    root.addEventListener('keydown', onKeydown);
+
+    var initial = root.querySelector('[data-autofocus]') ||
+                  root.querySelector('.gn-modal-close, .gn-lb-close') ||
+                  root.querySelector(FOCUSABLE);
+    if (initial) initial.focus();
+
+    return function release() {
+      root.removeEventListener('keydown', onKeydown);
+      if (previous && typeof previous.focus === 'function' && document.contains(previous)) {
+        previous.focus();
+      }
+    };
+  }
+
+  /* ---------------------------------------------------------
+     2. Layout: header + footer injection
+     --------------------------------------------------------- */
+
+  function initLayout() {
+    var activePage = document.body.getAttribute('data-page') || 'home';
+    var headerMount = document.getElementById('header-mount');
+    var footerMount = document.getElementById('footer-mount');
+    if (headerMount && window.GN_LAYOUT) headerMount.innerHTML = window.GN_LAYOUT.headerHTML(activePage);
+    if (footerMount && window.GN_LAYOUT) footerMount.innerHTML = window.GN_LAYOUT.footerHTML();
+  }
+
+  /* ---------------------------------------------------------
+     3. Mobile nav
+     --------------------------------------------------------- */
+
+  function initNav() {
     var toggle = document.getElementById('nav-toggle');
     var nav = document.getElementById('primary-nav');
     var backdrop = document.getElementById('nav-backdrop');
     if (!toggle || !nav) return;
+
     function close() {
       nav.classList.remove('is-open');
       toggle.setAttribute('aria-expanded', 'false');
@@ -29,36 +151,50 @@ document.addEventListener('DOMContentLoaded', function () {
       nav.classList.add('is-open');
       toggle.setAttribute('aria-expanded', 'true');
       document.body.style.overflow = 'hidden';
-      if (backdrop) { backdrop.hidden = false; requestAnimationFrame(function () { backdrop.classList.add('is-open'); }); }
+      if (backdrop) {
+        backdrop.hidden = false;
+        requestAnimationFrame(function () { backdrop.classList.add('is-open'); });
+      }
     }
-    toggle.addEventListener('click', function () { nav.classList.contains('is-open') ? close() : open(); });
+
+    toggle.addEventListener('click', function () {
+      if (nav.classList.contains('is-open')) close(); else open();
+    });
     if (backdrop) backdrop.addEventListener('click', close);
-    nav.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', close); });
+    forEach(nav.querySelectorAll('a'), function (a) { a.addEventListener('click', close); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     window.addEventListener('resize', function () { if (window.innerWidth >= 980) close(); });
-  })();
+  }
 
-  /* ---------- 4. Language toggle ---------- */
-  (function () {
+  /* ---------------------------------------------------------
+     4. Language toggle + sticky header + small page behaviour
+     --------------------------------------------------------- */
+
+  function initLangToggle() {
     var btn = document.getElementById('lang-toggle');
     if (!btn) return;
-    btn.addEventListener('click', function () { applyLanguage(currentLang === 'en' ? 'np' : 'en'); });
-  })();
+    btn.addEventListener('click', function () { setLang(lang() === 'en' ? 'np' : 'en'); });
+  }
 
-  /* ---------- 5. Sticky header ---------- */
-  (function () {
+  function initStickyHeader() {
     var header = document.getElementById('site-header');
     if (!header) return;
     function onScroll() { header.classList.toggle('is-stuck', window.scrollY > 8); }
-    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  })();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
 
-  /* ---------- 6. Counters ---------- */
-  (function () {
+  function initCounters() {
     var nums = document.querySelectorAll('[data-count]');
     if (!nums.length) return;
+
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function finalValue(el) { return parseInt(el.getAttribute('data-count'), 10) || 0; }
+
     function animate(el) {
-      var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+      var target = finalValue(el);
+      if (reduced) { el.textContent = target; return; }
       var start = performance.now();
       function step(now) {
         var p = Math.min((now - start) / 1400, 1);
@@ -67,153 +203,232 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       requestAnimationFrame(step);
     }
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) { if (e.isIntersecting) { animate(e.target); io.unobserve(e.target); } });
-      }, { threshold: 0.4 });
-      nums.forEach(function (n) { io.observe(n); });
-    } else nums.forEach(animate);
-  })();
 
-  /* ---------- 7. Reveal on scroll ---------- */
-  (function () {
+    if (!('IntersectionObserver' in window) || reduced) {
+      forEach(nums, animate);
+      return;
+    }
+
+    forEach(nums, function (n) { n.textContent = '0'; });
+    var io = new IntersectionObserver(function (entries) {
+      forEach(entries, function (e) {
+        if (e.isIntersecting) { animate(e.target); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.4 });
+    forEach(nums, function (n) { io.observe(n); });
+  }
+
+  function initReveal() {
     var els = document.querySelectorAll('.reveal');
     if (!els.length) return;
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      els.forEach(function (el) { el.classList.add('is-visible'); }); return;
+    if (!('IntersectionObserver' in window) ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      forEach(els, function (el) { el.classList.add('is-visible'); });
+      return;
     }
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+      forEach(entries, function (e) {
+        if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+      });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    els.forEach(function (el) { io.observe(el); });
-  })();
+    forEach(els, function (el) { io.observe(el); });
+  }
 
-  /* ---------- 8. Back to top ---------- */
-  (function () {
+  function initToTop() {
     var btn = document.getElementById('to-top');
     if (!btn) return;
     function onScroll() { btn.classList.toggle('is-visible', window.scrollY > 500); }
     window.addEventListener('scroll', onScroll, { passive: true });
     btn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
     onScroll();
-  })();
+  }
 
-  /* ---------- 9. Year ---------- */
-  var y = document.getElementById('year');
-  if (y) y.textContent = new Date().getFullYear();
+  function initYear() {
+    var y = document.getElementById('year');
+    if (y) y.textContent = new Date().getFullYear();
+  }
 
-  /* =========================================================
-     10. Notice + gallery data
-     ========================================================= */
-  var allNotices = [];
-  var allGallery = [];
-  var currentGalleryList = [];
-  var currentGalleryIndex = -1;
+  /* ---------------------------------------------------------
+     5. Notice data helpers
+     --------------------------------------------------------- */
 
-  function formatDate(iso, lang) {
+  var NOTICE_CATS = ['exam', 'holiday', 'event', 'general'];
+
+  var MONTHS = {
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+         'August', 'September', 'October', 'November', 'December'],
+    np: ['जनवरी', 'फेब्रुअरी', 'मार्च', 'अप्रिल', 'मे', 'जुन', 'जुलाई',
+         'अगस्ट', 'सेप्टेम्बर', 'अक्टोबर', 'नोभेम्बर', 'डिसेम्बर']
+  };
+
+  function formatDate(iso, l) {
     if (!iso) return '';
     var d = new Date(iso + 'T00:00:00');
-    var months = {
-      en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
-      np: ['जनवरी','फेब्रुअरी','मार्च','अप्रिल','मे','जुन','जुलाई','अगस्ट','सेप्टेम्बर','अक्टोबर','नोभेम्बर','डिसेम्बर']
-    };
-    var m = months[lang] || months.en;
+    if (isNaN(d.getTime())) return String(iso);
+    var m = MONTHS[l] || MONTHS.en;
     return d.getDate() + ' ' + m[d.getMonth()] + ' ' + d.getFullYear();
   }
 
-  function categoryLabel(cat, lang) {
-    return ({
-      exam:    (lang === 'np') ? 'परीक्षा'   : 'Examination',
-      holiday: (lang === 'np') ? 'बिदा'      : 'Holiday',
-      event:   (lang === 'np') ? 'कार्यक्रम' : 'Event',
-      general: (lang === 'np') ? 'सामान्य'   : 'General'
-    })[cat] || 'General';
+  function todayISO() {
+    var d = new Date();
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
   }
 
-  /* Reads the notice body from either admin-saved (`message_*`) or
-     legacy (`excerpt_*`) fields. */
-  function getMessage(n, lang) {
+  /* Optional `expires` field: a notice disappears from the public
+     site after that date but stays in the admin panel. */
+  function isExpired(n) {
+    return !!(n && n.expires && String(n.expires) < todayISO());
+  }
+
+  function categoryLabel(cat, l) {
+    var safe = NOTICE_CATS.indexOf(cat) >= 0 ? cat : 'general';
+    return t('noti.cat.' + safe);
+  }
+
+  /* Body text may come from the admin panel (`message_*`) or from
+     older hand-edited data (`excerpt_*`). */
+  function getMessage(n, l) {
     if (!n) return '';
-    return n['message_' + lang]
-        || n['excerpt_' + lang]
-        || n.message_en
-        || n.excerpt_en
-        || '';
+    return n['message_' + l] || n['excerpt_' + l] || n.message_en || n.excerpt_en || '';
   }
 
-  /* ---------- Notice card ---------- */
-  function noticeCardHTML(n, lang) {
-    var title   = n['title_' + lang]   || n.title_en   || '';
-    var excerpt = getMessage(n, lang);
-    var readMore = (lang === 'np') ? 'थप हेर्नुहोस्' : 'View notice';
-    var hasSchedule = Array.isArray(n.schedule) && n.schedule.length > 0;
-    var badge = hasSchedule
-      ? '<span class="notice-badge"><svg class="ic"><use href="#i-calendar"/></svg>' +
-        ((lang === 'np') ? 'तालिका' : 'Schedule') + '</span>'
+  /* Normalises both schedule shapes into one of:
+       { kind: 'rows',   rows:   [{ date, time, subject, grade }] }   ← legacy
+       { kind: 'matrix', matrix: { type, dateLabel, classes, rows } } ← admin CSV/Excel
+     Anything else returns null. */
+  function scheduleOf(n) {
+    var s = n && n.schedule;
+    if (!s) return null;
+    if (Array.isArray(s) && s.length) return { kind: 'rows', rows: s };
+    if (s && s.type === 'matrix' && Array.isArray(s.rows) && s.rows.length &&
+        Array.isArray(s.classes) && s.classes.length) {
+      return { kind: 'matrix', matrix: s };
+    }
+    return null;
+  }
+
+  /* ---------------------------------------------------------
+     6. Notice card
+     --------------------------------------------------------- */
+
+  function noticeCardHTML(n, l) {
+    var title = n['title_' + l] || n.title_en || '';
+    var excerpt = getMessage(n, l);
+    var sched = scheduleOf(n);
+    var badge = sched
+      ? '<span class="notice-badge"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>' +
+        escapeHtml(t('notice.schedule')) + '</span>'
       : '';
-    var safeCat = (['exam','holiday','event','general'].indexOf(n.cat) >= 0) ? n.cat : 'general';
-    var safeId    = escapeHtml(n.id);
+    var safeCat = NOTICE_CATS.indexOf(n.cat) >= 0 ? n.cat : 'general';
     var safeTitle = escapeHtml(title);
-    var safeExc   = escapeHtml(excerpt);
     return '' +
-      '<article class="notice-card" data-notice-id="' + safeId + '" tabindex="0" role="button" aria-label="' + safeTitle + '">' +
+      '<article class="notice-card" data-notice-id="' + escapeHtml(n.id) + '" tabindex="0" role="button"' +
+        ' aria-label="' + safeTitle + '">' +
         '<div class="notice-meta">' +
-          '<span class="notice-cat notice-cat-' + safeCat + '">' + categoryLabel(safeCat, lang) + '</span>' +
-          '<time datetime="' + escapeHtml(n.date) + '">' + escapeHtml(formatDate(n.date, lang)) + '</time>' +
+          '<span class="notice-cat notice-cat-' + safeCat + '">' + escapeHtml(categoryLabel(safeCat, l)) + '</span>' +
+          '<time datetime="' + escapeHtml(n.date) + '">' + escapeHtml(formatDate(n.date, l)) + '</time>' +
           badge +
         '</div>' +
         '<h3>' + safeTitle + '</h3>' +
-        '<p>' + safeExc + '</p>' +
-        '<span class="link-arrow"><span>' + readMore + '</span><svg class="ic"><use href="#i-arrow"/></svg></span>' +
+        '<p>' + escapeHtml(excerpt) + '</p>' +
+        '<span class="link-arrow"><span>' + escapeHtml(t('notices.readmore')) + '</span>' +
+          '<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span>' +
       '</article>';
   }
 
-  /* ---------- Letterhead HTML ---------- */
-  function letterheadHTML(n, lang) {
-    var title   = n['title_' + lang]   || n.title_en   || '';
-    var excerpt = getMessage(n, lang);
-    var refNum  = 'GN/' + (n.date || '').replace(/-/g, '/');
-    var dateStr = formatDate(n.date, lang);
-    var schedule = Array.isArray(n.schedule) ? n.schedule : [];
+  /* ---------------------------------------------------------
+     7. Letterhead — legacy rows table and admin matrix table
+     --------------------------------------------------------- */
+
+  function rowsScheduleHTML(rows, l) {
+    var cols = ['date', 'time', 'subject', 'grade'];
+    var labels = {
+      date: t('notice.date'),
+      time: t('notice.time'),
+      subject: t('notice.subject'),
+      grade: t('notice.grade')
+    };
+    return '' +
+      '<div class="letterhead-schedule-wrap">' +
+        '<table class="letterhead-schedule">' +
+          '<thead><tr>' +
+            cols.map(function (c) { return '<th>' + escapeHtml(labels[c]) + '</th>'; }).join('') +
+          '</tr></thead>' +
+          '<tbody>' +
+            rows.map(function (row) {
+              return '<tr>' + cols.map(function (c) {
+                return '<td>' + escapeHtml(row[c] || '') + '</td>';
+              }).join('') + '</tr>';
+            }).join('') +
+          '</tbody>' +
+        '</table>' +
+      '</div>';
+  }
+
+  /* One column per class, one row per date — the shape the admin
+     panel produces from a CSV/Excel upload. */
+  function matrixScheduleHTML(matrix, l) {
+    var classes = matrix.classes || [];
+    var rows = matrix.rows || [];
+    var dateLabel = matrix.dateLabel || t('notice.date');
+    return '' +
+      '<div class="letterhead-schedule-wrap">' +
+        '<table class="letterhead-schedule letterhead-schedule-matrix">' +
+          '<thead><tr>' +
+            '<th class="col-date">' + escapeHtml(dateLabel) + '</th>' +
+            classes.map(function (c) { return '<th>' + escapeHtml(c) + '</th>'; }).join('') +
+          '</tr></thead>' +
+          '<tbody>' +
+            rows.map(function (row) {
+              return '<tr>' +
+                '<td class="col-date">' + escapeHtml(row.date || '') + '</td>' +
+                (row.subjects || []).slice(0, classes.length).map(function (s) {
+                  return '<td>' + escapeHtml(s || '') + '</td>';
+                }).join('') +
+              '</tr>';
+            }).join('') +
+          '</tbody>' +
+        '</table>' +
+      '</div>';
+  }
+
+  function attachmentHTML(n, l) {
+    if (!n || !n.attachment) return '';
+    return '' +
+      '<p class="letterhead-attachment">' +
+        '<a href="' + escapeHtml(n.attachment) + '" download>' +
+          '<svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>' +
+          '<span>' + escapeHtml(t('notice.download')) + '</span>' +
+        '</a>' +
+      '</p>';
+  }
+
+  function letterheadHTML(n, l) {
+    var title = n['title_' + l] || n.title_en || '';
+    var excerpt = getMessage(n, l);
+    var refNum = 'GN/' + (n.date || '').replace(/-/g, '/');
+    var dateStr = formatDate(n.date, l);
+    var sched = scheduleOf(n);
 
     var scheduleHTML = '';
-    if (schedule.length) {
-      var cols = ['date','time','subject','grade'];
-      var labels = {
-        date:    (lang === 'np') ? 'मिति'       : 'Date',
-        time:    (lang === 'np') ? 'समय'        : 'Time',
-        subject: (lang === 'np') ? 'विषय'       : 'Subject',
-        grade:   (lang === 'np') ? 'कक्षा'      : 'Grade'
-      };
-      scheduleHTML =
-        '<div class="letterhead-schedule-wrap">' +
-          '<table class="letterhead-schedule">' +
-            '<thead><tr>' +
-              cols.map(function (c) { return '<th>' + labels[c] + '</th>'; }).join('') +
-            '</tr></thead>' +
-            '<tbody>' +
-              schedule.map(function (row) {
-                return '<tr>' + cols.map(function (c) {
-                  return '<td>' + escapeHtml(row[c] || '') + '</td>';
-                }).join('') + '</tr>';
-              }).join('') +
-            '</tbody>' +
-          '</table>' +
-        '</div>';
-    }
+    if (sched && sched.kind === 'rows') scheduleHTML = rowsScheduleHTML(sched.rows, l);
+    if (sched && sched.kind === 'matrix') scheduleHTML = matrixScheduleHTML(sched.matrix, l);
 
-    var watermark =
-      '<img class="letterhead-watermark" src="GNlogo.jpg" alt="" aria-hidden="true">';
+    var noteHTML = sched
+      ? '<p class="letterhead-note">' + escapeHtml(t('notice.schedule.note')) + '</p>'
+      : '';
 
     return '' +
       '<div class="letterhead letterhead-printable">' +
-        watermark +
+        '<img class="letterhead-watermark" src="GNlogo.jpg" alt="" aria-hidden="true">' +
         '<header class="letterhead-head">' +
-          '<img class="letterhead-logo" src="GNlogo.jpg" alt="School logo">' +
+          '<img class="letterhead-logo" src="GNlogo.jpg" alt="Gyan Niketan logo" width="72" height="63">' +
           '<div class="letterhead-school">' +
             '<h1>Gyan Niketan English Secondary School</h1>' +
             '<p>Badan Nagar, Parsa-32, Madhesh Province, Nepal</p>' +
-            '<p>Phone: +977-9809135044 &nbsp;·&nbsp; Email: gyanniketan@gmail.com</p>' +
+            '<p>Phone: ' + escapeHtml(SCHOOL.phoneDisplay) + ' &nbsp;·&nbsp; Email: ' + escapeHtml(SCHOOL.email) + '</p>' +
             '<p class="est">Estd. 2003</p>' +
           '</div>' +
           '<div></div>' +
@@ -224,18 +439,13 @@ document.addEventListener('DOMContentLoaded', function () {
           '<span>Ref: ' + escapeHtml(refNum) + '</span>' +
           '<span>Date: ' + escapeHtml(dateStr) + '</span>' +
         '</div>' +
-        '<h2 class="letterhead-title">' + ((lang === 'np') ? 'सूचना' : 'Notice') + '</h2>' +
+        '<h2 class="letterhead-title">' + escapeHtml(t('notice.title')) + '</h2>' +
         '<h3 class="letterhead-subject">' + escapeHtml(title) + '</h3>' +
         '<div class="letterhead-body">' +
           (excerpt ? '<p>' + escapeHtml(excerpt) + '</p>' : '') +
           scheduleHTML +
-          (schedule.length
-            ? '<p class="letterhead-note">' +
-              ((lang === 'np')
-                ? 'सबै विद्यार्थीहरूले तोकिएको समयमा परीक्षा केन्द्रमा उपस्थित हुनुपर्नेछ। परीक्षा तालिकामा कुनै परिवर्तन भएमा विद्यालयले जानकारी गराउनेछ।'
-                : 'All students must be present at the examination hall at the scheduled time. Any change to this routine will be notified by the school office.') +
-              '</p>'
-            : '') +
+          noteHTML +
+          attachmentHTML(n, l) +
         '</div>' +
         '<footer class="letterhead-sign">' +
           '<div class="sign-block">' +
@@ -251,37 +461,51 @@ document.addEventListener('DOMContentLoaded', function () {
       '</div>';
   }
 
-  function escapeHtml(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-    });
-  }
+  /* ---------------------------------------------------------
+     8. Print setup — paper size (auto) + orientation
+     --------------------------------------------------------- */
 
-  /* =========================================================
-     PRINT SETUP — paper size (auto A5/A4) + orientation
-     ========================================================= */
-  var paperSizeMode   = 'auto';      // 'auto' | 'A5' | 'A4'
-  var paperOrientation = 'portrait'; // 'portrait' | 'landscape'
-  var detectedSize    = 'A4';        // resolved when mode is 'auto'
+  var paperSizeMode = 'auto';        // 'auto' | 'A5' | 'A4'
+  var paperOrientation = 'portrait'; // user-chosen orientation
+  var orientationTouched = false;
+  var autoOrientation = 'portrait';
+  var detectedSize = 'A4';
 
   function detectAndSetPaperSize() {
     var letterhead = document.querySelector('#gn-notice-content .letterhead');
     if (!letterhead) return;
+
+    var matrix = letterhead.querySelector('.letterhead-schedule-matrix');
+    var cols = 0;
+    if (matrix) {
+      var headRow = matrix.querySelector('thead tr');
+      cols = headRow ? headRow.children.length : 0;
+    }
+
     var h = letterhead.getBoundingClientRect().height;
-    detectedSize = (h <= 600) ? 'A5' : 'A4';
+
+    /* A routine with 7+ class columns only stays legible on paper
+       in landscape, so auto-orientation follows the table width. */
+    autoOrientation = (cols >= 8) ? 'landscape' : 'portrait';
+    detectedSize = (cols === 0 && h > 0 && h <= 600) ? 'A5' : 'A4';
+
     applyPageSettings();
     updateSizeButton();
   }
 
+  function effectiveOrientation() {
+    return orientationTouched ? paperOrientation : autoOrientation;
+  }
+
   function applyPageSettings() {
     var size = (paperSizeMode === 'auto') ? detectedSize : paperSizeMode;
-    var orientation = paperOrientation;
+    var orientation = effectiveOrientation();
 
     var margin;
     if (size === 'A5') {
       margin = (orientation === 'landscape') ? '8mm 10mm' : '10mm 12mm';
     } else {
-      margin = (orientation === 'landscape') ? '12mm 15mm' : '15mm 12mm';
+      margin = (orientation === 'landscape') ? '12mm 10mm' : '15mm 12mm';
     }
 
     var styleEl = document.getElementById('gn-print-orientation-style');
@@ -307,6 +531,16 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  function updateOrientationButton() {
+    var modal = document.getElementById('gn-notice-modal');
+    var btn = modal && modal.querySelector('#gn-orientation-btn');
+    if (!btn) return;
+    var current = effectiveOrientation();
+    /* The label shows the orientation the user will get next. */
+    btn.textContent = (current === 'portrait') ? 'Landscape' : 'Portrait';
+    btn.setAttribute('aria-pressed', current === 'landscape' ? 'true' : 'false');
+  }
+
   function cyclePaperSize() {
     if (paperSizeMode === 'auto') paperSizeMode = 'A5';
     else if (paperSizeMode === 'A5') paperSizeMode = 'A4';
@@ -316,20 +550,23 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function cycleOrientation() {
-    paperOrientation = (paperOrientation === 'portrait') ? 'landscape' : 'portrait';
-    var modal = document.getElementById('gn-notice-modal');
-    var btn = modal && modal.querySelector('#gn-orientation-btn');
-    if (btn) {
-      btn.textContent = (paperOrientation === 'portrait') ? 'Landscape' : 'Portrait';
-      btn.setAttribute('aria-pressed', paperOrientation === 'landscape' ? 'true' : 'false');
-    }
+    orientationTouched = true;
+    paperOrientation = (effectiveOrientation() === 'portrait') ? 'landscape' : 'portrait';
     applyPageSettings();
+    updateOrientationButton();
   }
 
-  /* ---------- Notice modal ---------- */
+  /* ---------------------------------------------------------
+     9. Notice letterhead modal
+     --------------------------------------------------------- */
+
+  var releaseNoticeFocus = null;
+  var noticeModalOpen = false;
+
   function ensureNoticeModal() {
     var existing = document.getElementById('gn-notice-modal');
     if (existing) return existing;
+
     var div = document.createElement('div');
     div.className = 'gn-modal';
     div.id = 'gn-notice-modal';
@@ -337,14 +574,15 @@ document.addEventListener('DOMContentLoaded', function () {
     div.innerHTML =
       '<div class="gn-modal-backdrop" data-close="1"></div>' +
       '<div class="gn-modal-body" role="dialog" aria-modal="true" aria-labelledby="gn-notice-title">' +
-        '<button type="button" class="gn-modal-close" data-close="1" aria-label="Close">' +
-          '<svg class="ic"><use href="#i-close"/></svg>' +
+        '<button type="button" class="gn-modal-close" data-close="1" data-autofocus aria-label="">' +
+          '<svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>' +
         '</button>' +
         '<div class="gn-modal-actions">' +
           '<button type="button" id="gn-size-btn" aria-pressed="false">Paper: Auto</button>' +
-          '<button type="button" id="gn-orientation-btn" data-orientation="portrait" aria-pressed="false">Landscape</button>' +
+          '<button type="button" id="gn-orientation-btn" aria-pressed="false">Landscape</button>' +
           '<button type="button" id="gn-print-btn">' +
-            '<svg class="ic"><use href="#i-print"/></svg><span id="gn-print-label">Print</span>' +
+            '<svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>' +
+            '<span id="gn-print-label">Print</span>' +
           '</button>' +
         '</div>' +
         '<div class="gn-modal-content" id="gn-notice-content"></div>' +
@@ -357,77 +595,94 @@ document.addEventListener('DOMContentLoaded', function () {
     div.querySelector('#gn-print-btn').addEventListener('click', function () { window.print(); });
     div.querySelector('#gn-orientation-btn').addEventListener('click', cycleOrientation);
     div.querySelector('#gn-size-btn').addEventListener('click', cyclePaperSize);
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !div.hidden) closeNoticeModal();
-    });
     return div;
   }
 
   function openNoticeModal(notice) {
     var modal = ensureNoticeModal();
     var content = modal.querySelector('#gn-notice-content');
+
+    var closeBtn = modal.querySelector('.gn-modal-close');
+    if (closeBtn) closeBtn.setAttribute('aria-label', t('notice.close'));
     var printLabel = modal.querySelector('#gn-print-label');
-    if (printLabel) printLabel.textContent = (currentLang === 'np') ? 'प्रिन्ट' : 'Print';
+    if (printLabel) printLabel.textContent = t('notice.print');
+
+    /* The dialog heading is the notice title. */
+    var body = modal.querySelector('.gn-modal-body');
+    if (body) body.setAttribute('aria-labelledby', 'gn-notice-title');
 
     paperSizeMode = 'auto';
     paperOrientation = 'portrait';
-    var orientBtn = modal.querySelector('#gn-orientation-btn');
-    if (orientBtn) {
-      orientBtn.textContent = 'Landscape';
-      orientBtn.setAttribute('aria-pressed', 'false');
-    }
-    var sizeBtn = modal.querySelector('#gn-size-btn');
-    if (sizeBtn) {
-      sizeBtn.textContent = 'Paper: Auto';
-      sizeBtn.setAttribute('aria-pressed', 'false');
-    }
+    orientationTouched = false;
+    autoOrientation = 'portrait';
+    updateOrientationButton();
+    updateSizeButton();
 
-    content.innerHTML = letterheadHTML(notice, currentLang);
+    content.innerHTML = letterheadHTML(notice, lang());
+    /* Give the heading an id so aria-labelledby resolves. */
+    var subject = content.querySelector('.letterhead-subject');
+    if (subject) subject.id = 'gn-notice-title';
+
     modal.hidden = false;
+    noticeModalOpen = true;
     document.body.style.overflow = 'hidden';
     document.documentElement.classList.add('gn-printing-notice');
     applyPageSettings();
 
-    var body = modal.querySelector('.gn-modal-content');
-    if (body) body.scrollTop = 0;
+    if (!releaseNoticeFocus) releaseNoticeFocus = trapFocus(modal);
+    inertBackground(true, modal);
+
+    var scroller = modal.querySelector('.gn-modal-content');
+    if (scroller) scroller.scrollTop = 0;
 
     function measure() { detectAndSetPaperSize(); }
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(measure);
-    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
     requestAnimationFrame(measure);
   }
 
   function closeNoticeModal() {
     var modal = document.getElementById('gn-notice-modal');
-    if (!modal) return;
+    if (!modal || !noticeModalOpen) return;
     modal.hidden = true;
+    noticeModalOpen = false;
     document.body.style.overflow = '';
     document.documentElement.classList.remove('gn-printing-notice');
     var styleEl = document.getElementById('gn-print-orientation-style');
     if (styleEl) styleEl.remove();
+    inertBackground(false, modal);
+    if (releaseNoticeFocus) { releaseNoticeFocus(); releaseNoticeFocus = null; }
   }
 
-  /* ---------- Gallery lightbox ---------- */
+  /* ---------------------------------------------------------
+     10. Gallery lightbox
+     --------------------------------------------------------- */
+
+  var currentGalleryList = [];
+  var currentGalleryIndex = -1;
+  var releaseLightboxFocus = null;
+
   function ensureLightbox() {
     var existing = document.getElementById('gn-lightbox');
     if (existing) return existing;
+
     var div = document.createElement('div');
     div.className = 'gn-lightbox';
     div.id = 'gn-lightbox';
     div.hidden = true;
     div.innerHTML =
       '<div class="gn-lightbox-backdrop" data-close="1"></div>' +
-      '<button type="button" class="gn-lb-close" data-close="1" aria-label="Close">' +
-        '<svg class="ic"><use href="#i-close"/></svg>' +
-      '</button>' +
+      '<div class="gn-lightbox-actions">' +
+        '<button type="button" class="gn-lb-close" data-close="1" data-autofocus aria-label="">' +
+          '<svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>' +
+        '</button>' +
+      '</div>' +
       '<button type="button" class="gn-lb-prev" aria-label="Previous">' +
-        '<svg class="ic"><use href="#i-chev-left"/></svg>' +
+        '<svg class="ic" aria-hidden="true"><use href="#i-chev-left"/></svg>' +
       '</button>' +
       '<button type="button" class="gn-lb-next" aria-label="Next">' +
-        '<svg class="ic"><use href="#i-chev-right"/></svg>' +
+        '<svg class="ic" aria-hidden="true"><use href="#i-chev-right"/></svg>' +
       '</button>' +
-      '<div class="gn-lightbox-content">' +
+      '<div class="gn-lightbox-content" role="dialog" aria-modal="true" aria-label="Gallery photo">' +
         '<div class="gn-lb-image-wrap"><img id="gn-lb-img" alt=""></div>' +
         '<p class="gn-lb-caption" id="gn-lb-caption"></p>' +
         '<span class="gn-lb-counter" id="gn-lb-counter"></span>' +
@@ -437,13 +692,19 @@ document.addEventListener('DOMContentLoaded', function () {
     div.addEventListener('click', function (e) {
       if (e.target.closest('[data-close="1"]')) closeLightbox();
     });
-    div.querySelector('.gn-lb-prev').addEventListener('click', function (e) { e.stopPropagation(); showGalleryAt(currentGalleryIndex - 1); });
-    div.querySelector('.gn-lb-next').addEventListener('click', function (e) { e.stopPropagation(); showGalleryAt(currentGalleryIndex + 1); });
+    div.querySelector('.gn-lb-prev').addEventListener('click', function (e) {
+      e.stopPropagation();
+      showGalleryAt(currentGalleryIndex - 1);
+    });
+    div.querySelector('.gn-lb-next').addEventListener('click', function (e) {
+      e.stopPropagation();
+      showGalleryAt(currentGalleryIndex + 1);
+    });
 
     document.addEventListener('keydown', function (e) {
       if (div.hidden) return;
       if (e.key === 'Escape') closeLightbox();
-      else if (e.key === 'ArrowLeft')  showGalleryAt(currentGalleryIndex - 1);
+      else if (e.key === 'ArrowLeft') showGalleryAt(currentGalleryIndex - 1);
       else if (e.key === 'ArrowRight') showGalleryAt(currentGalleryIndex + 1);
     });
     return div;
@@ -451,48 +712,86 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function openLightbox(list, index) {
     currentGalleryList = list;
-    ensureLightbox();
+    var box = ensureLightbox();
+
+    var closeBtn = box.querySelector('.gn-lb-close');
+    if (closeBtn) closeBtn.setAttribute('aria-label', t('notice.close'));
+
     showGalleryAt(index);
     document.body.style.overflow = 'hidden';
+    /* Capture the opener before the background is made inert, otherwise
+       the focused element is blurred and focus cannot be restored. */
+    if (!releaseLightboxFocus) releaseLightboxFocus = trapFocus(box);
+    inertBackground(true, box);
   }
+
   function showGalleryAt(idx) {
     if (!currentGalleryList.length) return;
     if (idx < 0) idx = currentGalleryList.length - 1;
     if (idx >= currentGalleryList.length) idx = 0;
     currentGalleryIndex = idx;
+
     var item = currentGalleryList[idx];
     var box = document.getElementById('gn-lightbox');
     if (!box) return;
+
     box.hidden = false;
+    var l = lang();
+    var caption = item['title_' + l] || item.title_en || '';
     var img = box.querySelector('#gn-lb-img');
     var cap = box.querySelector('#gn-lb-caption');
     var cnt = box.querySelector('#gn-lb-counter');
+
     img.src = item.src;
-    img.alt = item['title_' + currentLang] || item.title_en || '';
-    cap.textContent = item['title_' + currentLang] || item.title_en || '';
-    cnt.textContent = (idx + 1) + ' / ' + currentGalleryList.length;
-  }
-  function closeLightbox() {
-    var box = document.getElementById('gn-lightbox');
-    if (!box) return;
-    box.hidden = true;
-    document.body.style.overflow = '';
+    img.alt = caption;
+    if (cap) cap.textContent = caption;
+    if (cnt) cnt.textContent = (idx + 1) + ' / ' + currentGalleryList.length;
   }
 
-  /* ---------- Render helpers ---------- */
+  function closeLightbox() {
+    var box = document.getElementById('gn-lightbox');
+    if (!box || box.hidden) return;
+    box.hidden = true;
+    document.body.style.overflow = '';
+    inertBackground(false, box);
+    if (releaseLightboxFocus) { releaseLightboxFocus(); releaseLightboxFocus = null; }
+  }
+
+  /* ---------------------------------------------------------
+     11. Rendering
+     --------------------------------------------------------- */
+
+  var allNotices = [];
+  var allGallery = [];
+  var currentGalleryFilter = 'all';
+  var dataError = false;
+
   var homeList = document.getElementById('notice-list');
   var noticesGrid = document.getElementById('notices-grid');
   var galleryGrid = document.getElementById('gallery-grid');
 
+  function emptyState(message) {
+    return '<p class="notices-empty">' + escapeHtml(message) + '</p>';
+  }
+
+  function visibleNotices() {
+    return allNotices.filter(function (n) { return n && !isExpired(n); });
+  }
+
   function renderHomeNotices() {
     if (!homeList) return;
-    var limit = parseInt(homeList.dataset.limit, 10) || 4;
-    homeList.innerHTML = allNotices.slice(0, limit).map(function (n) { return noticeCardHTML(n, currentLang); }).join('')
-      || '<p class="notices-empty">—</p>';
+    if (dataError) { homeList.innerHTML = emptyState(t('notices.load.error')); return; }
+    var limit = parseInt(homeList.getAttribute('data-limit'), 10) || 4;
+    var list = visibleNotices().slice(0, limit);
+    homeList.innerHTML = list.length
+      ? list.map(function (n) { return noticeCardHTML(n, lang()); }).join('')
+      : emptyState(t('noti.empty'));
   }
 
   function renderNoticesPage() {
     if (!noticesGrid) return;
+    if (dataError) { noticesGrid.innerHTML = emptyState(t('notices.load.error')); return; }
+
     var searchInput = document.getElementById('notices-search');
     var filterBtns = document.querySelectorAll('[data-notice-filter]');
     var activeFilter = 'all';
@@ -500,7 +799,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function draw() {
       var q = query.trim().toLowerCase();
-      var list = allNotices.filter(function (n) {
+      var list = visibleNotices().filter(function (n) {
         if (activeFilter !== 'all' && n.cat !== activeFilter) return false;
         if (!q) return true;
         var blob = [
@@ -511,14 +810,15 @@ document.addEventListener('DOMContentLoaded', function () {
         return blob.indexOf(q) !== -1;
       });
       noticesGrid.innerHTML = list.length
-        ? list.map(function (n) { return noticeCardHTML(n, currentLang); }).join('')
-        : '<p class="notices-empty">' + ((currentLang === 'np') ? 'कुनै सूचना भेटिएन।' : 'No notices match your search.') + '</p>';
+        ? list.map(function (n) { return noticeCardHTML(n, lang()); }).join('')
+        : emptyState(t('noti.empty'));
     }
-    filterBtns.forEach(function (b) {
+
+    forEach(filterBtns, function (b) {
       b.addEventListener('click', function () {
-        filterBtns.forEach(function (x) { x.classList.remove('is-active'); });
+        forEach(filterBtns, function (x) { x.classList.remove('is-active'); });
         b.classList.add('is-active');
-        activeFilter = b.dataset.noticeFilter;
+        activeFilter = b.getAttribute('data-notice-filter');
         draw();
       });
     });
@@ -527,92 +827,276 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('languagechange', draw);
   }
 
-  var currentGalleryFilter = 'all';
+  function galleryFiltered() {
+    return allGallery.filter(function (g) {
+      return g && g.src && (currentGalleryFilter === 'all' || g.cat === currentGalleryFilter);
+    });
+  }
+
+  function drawGallery() {
+    if (!galleryGrid) return;
+    if (dataError) { galleryGrid.innerHTML = emptyState(t('gal.empty')); return; }
+    var list = galleryFiltered();
+    var l = lang();
+    galleryGrid.innerHTML = list.length ? list.map(function (g) {
+      var title = g['title_' + l] || g.title_en || '';
+      return '<figure class="gallery-item" data-gallery-id="' + escapeHtml(g.id) + '" tabindex="0" role="button"' +
+        ' aria-label="' + escapeHtml(title) + '">' +
+        '<div class="gallery-thumb">' +
+          '<img src="' + escapeHtml(g.src) + '" alt="' + escapeHtml(title) + '" loading="lazy" decoding="async">' +
+        '</div>' +
+        '<figcaption>' + escapeHtml(title) + '</figcaption>' +
+      '</figure>';
+    }).join('') : emptyState(t('gal.empty'));
+  }
+
   function renderGallery() {
     if (!galleryGrid) return;
     var filterBtns = document.querySelectorAll('[data-gallery-filter]');
-    filterBtns.forEach(function (b) {
+    forEach(filterBtns, function (b) {
       b.addEventListener('click', function () {
-        filterBtns.forEach(function (x) { x.classList.remove('is-active'); });
+        forEach(filterBtns, function (x) { x.classList.remove('is-active'); });
         b.classList.add('is-active');
-        currentGalleryFilter = b.dataset.galleryFilter;
+        currentGalleryFilter = b.getAttribute('data-gallery-filter');
         drawGallery();
       });
     });
-    function drawGallery() {
-      var list = allGallery.filter(function (g) { return currentGalleryFilter === 'all' || g.cat === currentGalleryFilter; });
-      galleryGrid.innerHTML = list.length ? list.map(function (g) {
-        var title = g['title_' + currentLang] || g.title_en || '';
-        return '<figure class="gallery-item" data-gallery-id="' + g.id + '" tabindex="0" role="button" aria-label="' + escapeHtml(title) + '">' +
-          '<div class="gallery-thumb">' +
-            '<img src="' + g.src + '" alt="' + escapeHtml(title) + '" loading="lazy">' +
-          '</div>' +
-          '<figcaption>' + escapeHtml(title) + '</figcaption>' +
-        '</figure>';
-      }).join('') : '<p class="gallery-empty">' + t('gal.empty') + '</p>';
-    }
     drawGallery();
     document.addEventListener('languagechange', drawGallery);
   }
 
-  /* ---------- Delegated click handlers ---------- */
-  document.addEventListener('click', function (e) {
-    var noticeEl = e.target.closest('[data-notice-id]');
-    if (noticeEl) {
-      var id = noticeEl.dataset.noticeId;
-      var notice = allNotices.find(function (n) { return n.id === id; });
-      if (notice) { openNoticeModal(notice); return; }
-    }
-    var galEl = e.target.closest('[data-gallery-id]');
-    if (galEl) {
-      var gid = galEl.dataset.galleryId;
-      var list = allGallery.filter(function (g) { return currentGalleryFilter === 'all' || g.cat === currentGalleryFilter; });
-      var idx = list.findIndex(function (g) { return g.id === gid; });
-      if (idx >= 0) openLightbox(list, idx);
-    }
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' || e.key === ' ') {
-      var el = document.activeElement;
-      if (el && (el.dataset.noticeId || el.dataset.galleryId)) {
-        e.preventDefault(); el.click();
-      }
-    }
-  });
+  /* ---------------------------------------------------------
+     12. Event delegation
+     --------------------------------------------------------- */
 
-  /* ---------- Data load ---------- */
-  if (window.loadGNData) {
+  function initDelegation() {
+    document.addEventListener('click', function (e) {
+      var noticeEl = e.target.closest('[data-notice-id]');
+      if (noticeEl) {
+        var id = noticeEl.getAttribute('data-notice-id');
+        var notice = null;
+        for (var i = 0; i < allNotices.length; i++) {
+          if (allNotices[i].id === id) { notice = allNotices[i]; break; }
+        }
+        if (notice) { openNoticeModal(notice); return; }
+      }
+      var galEl = e.target.closest('[data-gallery-id]');
+      if (galEl) {
+        var gid = galEl.getAttribute('data-gallery-id');
+        var list = galleryFiltered();
+        var idx = -1;
+        for (var j = 0; j < list.length; j++) {
+          if (list[j].id === gid) { idx = j; break; }
+        }
+        if (idx >= 0) openLightbox(list, idx);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+      var el = document.activeElement;
+      if (el && (el.getAttribute('data-notice-id') || el.getAttribute('data-gallery-id'))) {
+        e.preventDefault();
+        el.click();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeNoticeModal();
+    });
+  }
+
+  /* ---------------------------------------------------------
+     13. Data load
+     --------------------------------------------------------- */
+
+  function initData() {
+    if (!homeList && !noticesGrid && !galleryGrid) return;
+    if (typeof window.loadGNData !== 'function') {
+      dataError = true;
+      renderHomeNotices();
+      renderNoticesPage();
+      renderGallery();
+      return;
+    }
+
     window.loadGNData().then(function (data) {
-      allNotices = (data.notices || []).slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
-      allGallery = data.gallery || [];
+      allNotices = (data.notices || []).filter(Boolean).sort(function (a, b) {
+        return String(b.date || '').localeCompare(String(a.date || ''));
+      });
+      allGallery = (data.gallery || []).filter(function (g) { return g && g.src; });
+      dataError = !!data.degraded && !allNotices.length && !allGallery.length;
+
       renderHomeNotices();
       renderNoticesPage();
       renderGallery();
       document.addEventListener('languagechange', renderHomeNotices);
+    }).catch(function (err) {
+      if (window.console && console.error) console.error('[GN] data load failed:', err);
+      dataError = true;
+      renderHomeNotices();
+      renderNoticesPage();
+      renderGallery();
     });
   }
 
-  /* ---------- Forms ---------- */
-  document.querySelectorAll('[data-form]').forEach(function (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var successEl = form.querySelector('.form-success');
-      var submitBtn = form.querySelector('button[type="submit"]');
-      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '...'; }
-      setTimeout(function () {
-        if (successEl) {
-          successEl.textContent = (currentLang === 'np')
-            ? ((form.dataset.form === 'admission') ? 'धन्यवाद! तपाईंको जिज्ञासा प्राप्त भयो। हामी चाँडै सम्पर्क गर्नेछौं।' : 'धन्यवाद! तपाईंको सन्देश पठाइयो। हामी चाँडै सम्पर्क गर्नेछौं।')
-            : ((form.dataset.form === 'admission') ? 'Thank you! Your enquiry has been received. We will contact you soon.' : 'Thank you! Your message has been sent. We will be in touch soon.');
-          successEl.hidden = false;
-          successEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        form.reset();
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = (form.dataset.form === 'admission') ? t('admis.form.submit') : t('cont.form.submit');
-        }
-      }, 600);
+  /* ---------------------------------------------------------
+     14. Enquiry forms
+     --------------------------------------------------------- */
+
+  function showFormStatus(el, message, kind) {
+    if (!el) return;
+    el.textContent = message || '';
+    el.hidden = !message;
+    el.className = 'form-status' + (kind ? ' is-' + kind : '');
+  }
+
+  function clearFieldErrors(form) {
+    forEach(form.querySelectorAll('.is-invalid'), function (f) {
+      f.classList.remove('is-invalid');
+      f.removeAttribute('aria-invalid');
     });
-  });
-});
+  }
+
+  function markInvalid(field) {
+    field.classList.add('is-invalid');
+    field.setAttribute('aria-invalid', 'true');
+  }
+
+  function validateForm(form) {
+    var firstEmpty = null;
+    var firstBadEmail = null;
+    forEach(form.querySelectorAll('input, select, textarea'), function (f) {
+      if (f.disabled || f.type === 'hidden' || f.type === 'submit') return;
+      var value = (f.value || '').trim();
+      if (f.hasAttribute('required') && !value) {
+        markInvalid(f);
+        firstEmpty = firstEmpty || f;
+      } else if (f.type === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
+        markInvalid(f);
+        firstBadEmail = firstBadEmail || f;
+      }
+    });
+    if (firstEmpty) return { key: 'form.error.required', field: firstEmpty };
+    if (firstBadEmail) return { key: 'form.error.email', field: firstBadEmail };
+    return null;
+  }
+
+  function readForm(form) {
+    var data = {};
+    forEach(form.querySelectorAll('input, select, textarea'), function (f) {
+      if (!f.name || f.type === 'submit') return;
+      data[f.name] = (f.value || '').trim();
+    });
+    return data;
+  }
+
+  function formatEnquiry(data, isAdmission) {
+    var lines = [];
+    if (isAdmission) {
+      lines.push('Student: ' + (data.student || ''));
+      lines.push('Applying for: ' + (data.grade || ''));
+    }
+    lines.push('Name: ' + (data.name || ''));
+    lines.push('Phone: ' + (data.phone || ''));
+    if (data.email) lines.push('Email: ' + data.email);
+    if (!isAdmission && data.grade) lines.push('Interested in: ' + data.grade);
+    if (data.message) lines.push('', data.message);
+    lines.push('', '— Sent from the school website');
+    return lines.join('\n');
+  }
+
+  function initForms() {
+    forEach(document.querySelectorAll('form[data-form]'), function (form) {
+      var status = form.querySelector('.form-status');
+      var submit = form.querySelector('button[type="submit"]');
+      var idleLabel = submit ? submit.textContent : '';
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearFieldErrors(form);
+        showFormStatus(status, '', '');
+
+        var problem = validateForm(form);
+        if (problem) {
+          showFormStatus(status, t(problem.key), 'error');
+          if (problem.field) problem.field.focus();
+          return;
+        }
+
+        var isAdmission = form.getAttribute('data-form') === 'admission';
+        var data = readForm(form);
+        var subject = isAdmission
+          ? 'Admission enquiry — ' + (data.student || data.name || '')
+          : 'Website enquiry — ' + (data.name || '');
+
+        if (FORM_ENDPOINT) {
+          showFormStatus(status, t('form.sending'), 'info');
+          if (submit) submit.disabled = true;
+
+          fetch(FORM_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              form: form.getAttribute('data-form'),
+              subject: subject,
+              name: data.name || '',
+              phone: data.phone || '',
+              email: data.email || '',
+              grade: data.grade || '',
+              student: data.student || '',
+              message: data.message || ''
+            })
+          }).then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            showFormStatus(status, t(isAdmission ? 'admis.form.success' : 'cont.form.success'), 'ok');
+            form.reset();
+          }).catch(function () {
+            showFormStatus(status, t('form.error.send'), 'error');
+          }).then(function () {
+            if (submit) { submit.disabled = false; submit.textContent = idleLabel; }
+          });
+          return;
+        }
+
+        /* No endpoint configured: hand the enquiry to the school
+           mailbox so the message is not silently dropped. */
+        window.location.href = 'mailto:' + SCHOOL.email +
+          '?subject=' + encodeURIComponent(subject) +
+          '&body=' + encodeURIComponent(formatEnquiry(data, isAdmission));
+
+        showFormStatus(status,
+          t('form.mailto.success')
+            .replace('{phone}', SCHOOL.phoneDisplay)
+            .replace('{email}', SCHOOL.email),
+          'ok');
+        form.reset();
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------
+     15. Boot
+     --------------------------------------------------------- */
+
+  function boot() {
+    guard('layout', initLayout);
+    guard('language', function () { setLang(lang()); });
+    guard('nav', initNav);
+    guard('language-toggle', initLangToggle);
+    guard('sticky-header', initStickyHeader);
+    guard('counters', initCounters);
+    guard('reveal', initReveal);
+    guard('back-to-top', initToTop);
+    guard('year', initYear);
+    guard('forms', initForms);
+    guard('delegation', initDelegation);
+    guard('data', initData);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();

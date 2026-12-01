@@ -2,10 +2,30 @@
 <html lang="en" data-lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0A2342">
 <title>Gallery | Gyan Niketan English Secondary School</title>
 <meta name="description" content="Photo gallery of Gyan Niketan English Secondary School — campus, classrooms, labs, sports and events.">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://saileshcdry.github.io/Gyan-Niketan-Website/gallery.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gyan Niketan English Secondary School">
+<meta property="og:title" content="Gallery | Gyan Niketan English Secondary School">
+<meta property="og:description" content="Photo gallery of Gyan Niketan English Secondary School — campus, classrooms, labs, sports and events.">
+<meta property="og:url" content="https://saileshcdry.github.io/Gyan-Niketan-Website/gallery.html">
+<meta property="og:image" content="https://saileshcdry.github.io/Gyan-Niketan-Website/Homepage.jpg">
+<meta property="og:image:alt" content="Gyan Niketan English Secondary School, Badan Nagar, Parsa-32">
+<meta property="og:locale" content="en_NP">
+<meta property="og:locale:alternate" content="ne_NP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gallery | Gyan Niketan English Secondary School">
+<meta name="twitter:description" content="Photo gallery of Gyan Niketan English Secondary School — campus, classrooms, labs, sports and events.">
+<meta name="twitter:image" content="https://saileshcdry.github.io/Gyan-Niketan-Website/Homepage.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
@@ -24,21 +44,21 @@
   <section class="page-hero">
     <div class="container page-hero-inner">
       <nav class="breadcrumbs"><a href="index.html" data-i18n="page.home">Home</a><span>/</span><span data-i18n="gal.hero.tag">Gallery</span></nav>
-      <span class="eyebrow" data-i18n="gal.hero.tag"></span>
-      <h1 data-i18n="gal.hero.title"></h1>
-      <p data-i18n="gal.hero.sub"></p>
+      <span class="eyebrow" data-i18n="gal.hero.tag">Media &amp; Gallery</span>
+      <h1 data-i18n="gal.hero.title">Life at Gyan Niketan</h1>
+      <p data-i18n="gal.hero.sub">Moments from our classrooms, labs, sports grounds and celebrations.</p>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
       <div class="gallery-filters">
-        <button type="button" class="is-active" data-gallery-filter="all"        data-i18n="gal.filter.all"></button>
-        <button type="button"                     data-gallery-filter="school"     data-i18n="gal.filter.school"></button>
-        <button type="button"                     data-gallery-filter="classroom"  data-i18n="gal.filter.classroom"></button>
-        <button type="button"                     data-gallery-filter="lab"        data-i18n="gal.filter.lab"></button>
-        <button type="button"                     data-gallery-filter="sports"     data-i18n="gal.filter.sports"></button>
-        <button type="button"                     data-gallery-filter="event"      data-i18n="gal.filter.event"></button>
+        <button type="button" class="is-active" data-gallery-filter="all"        data-i18n="gal.filter.all">All</button>
+        <button type="button"                     data-gallery-filter="school"     data-i18n="gal.filter.school">School</button>
+        <button type="button"                     data-gallery-filter="classroom"  data-i18n="gal.filter.classroom">Classrooms</button>
+        <button type="button"                     data-gallery-filter="lab"        data-i18n="gal.filter.lab">Labs</button>
+        <button type="button"                     data-gallery-filter="sports"     data-i18n="gal.filter.sports">Sports</button>
+        <button type="button"                     data-gallery-filter="event"      data-i18n="gal.filter.event">Events</button>
       </div>
       <div class="gallery-grid" id="gallery-grid"></div>
     </div>
