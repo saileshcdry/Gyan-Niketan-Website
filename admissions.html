@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
@@ -29,9 +30,8 @@
 <meta name="keywords" content="admissions, English boarding school Parsa, Gyan Niketan admission, school admission Nepal">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/pages.css">
 </head>
 <body data-page="admissions">
 
@@ -47,9 +47,8 @@
     <div class="container page-hero-inner">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href="index.html" data-i18n="page.home">Home</a><span>/</span>
-        <span data-i18n="admis.hero.tag">Admissions</span>
+        <span aria-current="page" data-i18n="admis.hero.tag">Admissions</span>
       </nav>
-      <span class="eyebrow" data-i18n="admis.hero.tag">Admissions</span>
       <h1 data-i18n="admis.hero.title">Join the Gyan Niketan Family</h1>
       <p data-i18n="admis.hero.sub">Admissions for the 2082/83 academic session are now open.</p>
     </div>
@@ -150,15 +149,15 @@
           <div class="form-grid">
             <div class="field">
               <label for="adm-name" data-i18n="admis.form.name">Parent / Guardian Name</label>
-              <input id="adm-name" name="name" type="text" required>
+              <input id="adm-name" name="name" type="text" required maxlength="80" autocomplete="name">
             </div>
             <div class="field">
               <label for="adm-phone" data-i18n="admis.form.phone">Phone Number</label>
-              <input id="adm-phone" name="phone" type="tel" required>
+              <input id="adm-phone" name="phone" type="tel" required maxlength="20" autocomplete="tel" inputmode="tel">
             </div>
             <div class="field">
               <label for="adm-email" data-i18n="admis.form.email">Email Address</label>
-              <input id="adm-email" name="email" type="email">
+              <input id="adm-email" name="email" type="email" maxlength="120" autocomplete="email" inputmode="email">
             </div>
             <div class="field">
               <label for="adm-grade" data-i18n="admis.form.grade">Grade Interested In</label>
@@ -181,12 +180,16 @@
             </div>
             <div class="field span-2">
               <label for="adm-student" data-i18n="admis.form.student">Student's Full Name</label>
-              <input id="adm-student" name="student" type="text" required>
+              <input id="adm-student" name="student" type="text" required maxlength="80" autocomplete="off">
             </div>
             <div class="field span-2">
               <label for="adm-msg" data-i18n="admis.form.message">Message (optional)</label>
-              <textarea id="adm-msg" name="message" rows="4"></textarea>
+              <textarea id="adm-msg" name="message" rows="4" maxlength="1500"></textarea>
             </div>
+          </div>
+          <div class="hp-field" aria-hidden="true">
+            <label for="adm-website">Website</label>
+            <input id="adm-website" name="website" type="text" tabindex="-1" autocomplete="off">
           </div>
           <button type="submit" class="btn btn-gold" style="margin-top:20px;" data-i18n="admis.form.submit">Submit Enquiry</button>
           <p class="form-status" role="status" aria-live="polite" hidden></p>
