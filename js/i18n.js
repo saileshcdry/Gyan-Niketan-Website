@@ -29,6 +29,7 @@ const TRANSLATIONS = {
     'top.address': 'Badan Nagar, Parsa-32, Nepal',
 
     /* home — hero */
+    'hero.since': 'Teaching since',
     'hero.badge': 'Admissions Open • Nursery – Class 10',
     'hero.title': 'Shaping Confident Learners for a Brighter Nepal',
     'hero.sub': 'English-medium education rooted in discipline, curiosity and community — in the heart of Badan Nagar, Parsa-32.',
@@ -336,6 +337,7 @@ const TRANSLATIONS = {
     'cta.contact': 'सम्पर्क गर्नुहोस्',
     'top.address': 'बदन नगर, पर्सा-३२, नेपाल',
 
+    'hero.since': 'शिक्षण सुरु',
     'hero.badge': 'भर्ना खुला • नर्सरी – कक्षा १०',
     'hero.title': 'उज्ज्वल नेपालका लागि आत्मविश्वासी विद्यार्थी निर्माण',
     'hero.sub': 'बदन नगर, पर्सा-३२ को हृदयमा अनुशासन, जिज्ञासा र समुदायमा आधारित अङ्ग्रेजी माध्यम शिक्षा।',

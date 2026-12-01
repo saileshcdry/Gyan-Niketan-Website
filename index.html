@@ -32,7 +32,7 @@
       imagesrcset="Homepage-800.webp 800w, Homepage-1280.webp 1280w" imagesizes="100vw">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 
 <script type="application/ld+json">
@@ -69,33 +69,43 @@
   <!-- =========================================================
        HERO WITH SCHOOL PHOTO
        ========================================================= -->
-  <section class="hero hero-with-photo">
+  <section class="hero">
+    <div class="container hero-grid">
 
-    <div class="hero-media" aria-hidden="true">
-      <picture>
-        <source type="image/webp"
-                srcset="Homepage-800.webp 800w, Homepage-1280.webp 1280w"
-                sizes="(max-width: 900px) 100vw, 1280px">
-        <img class="hero-photo" src="Homepage.jpg" alt="" width="1280" height="960"
-             fetchpriority="high" decoding="async">
-      </picture>
-      <div class="hero-photo-overlay"></div>
-    </div>
-
-    <div class="container hero-inner">
-      <span class="hero-badge" data-i18n="hero.badge">Admissions Open • Nursery – Class 10</span>
-      <h1 class="hero-title" data-i18n="hero.title">Shaping Confident Learners for a Brighter Nepal</h1>
-      <p class="hero-sub" data-i18n="hero.sub">English-medium education rooted in discipline, curiosity and community — in the heart of Badan Nagar, Parsa-32.</p>
-      <div class="hero-actions hero-actions-main">
-        <a href="admissions.html" class="btn btn-gold btn-lg" data-i18n="cta.apply">Apply for Admission</a>
-        <a href="gallery.html" class="btn btn-ghost btn-lg" data-i18n="cta.tour">Virtual Tour / Gallery</a>
+      <div class="hero-copy">
+        <span class="hero-badge" data-i18n="hero.badge">Admissions Open • Nursery – Class 10</span>
+        <h1 class="hero-title" data-i18n="hero.title">Shaping Confident Learners for a Brighter Nepal</h1>
+        <p class="hero-sub" data-i18n="hero.sub">English-medium education rooted in discipline, curiosity and community — in the heart of Badan Nagar, Parsa-32.</p>
+        <div class="hero-actions hero-actions-main">
+          <a href="admissions.html" class="btn btn-gold btn-lg" data-i18n="cta.apply">Apply for Admission</a>
+          <a href="gallery.html" class="btn btn-ghost btn-lg" data-i18n="cta.tour">Virtual Tour / Gallery</a>
+        </div>
+        <p class="hero-alt"><a href="contact.html" data-i18n="cta.contact">Contact Us</a></p>
+        <ul class="hero-points">
+          <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="hero.p1">NEB-aligned curriculum</span></li>
+          <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="hero.p2">Experienced, caring teachers</span></li>
+          <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="hero.p3">Safe, disciplined campus</span></li>
+        </ul>
       </div>
-      <p class="hero-alt"><a href="contact.html" data-i18n="cta.contact">Contact Us</a></p>
-      <ul class="hero-points">
-        <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="hero.p1">NEB-aligned curriculum</span></li>
-        <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="hero.p2">Experienced, caring teachers</span></li>
-        <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="hero.p3">Safe, disciplined campus</span></li>
-      </ul>
+
+      <div class="hero-media">
+        <div class="hero-photo-wrap">
+          <picture>
+            <source type="image/webp"
+                    srcset="Homepage-800.webp 800w, Homepage-1280.webp 1280w"
+                    sizes="(max-width: 979px) 92vw, 540px">
+            <img class="hero-photo" src="Homepage.jpg"
+                 alt="The Gyan Niketan campus in Badan Nagar, Parsa"
+                 width="1280" height="960" fetchpriority="high" decoding="async">
+          </picture>
+          <div class="hero-photo-overlay"></div>
+        </div>
+        <div class="hero-card">
+          <strong>2003</strong>
+          <span data-i18n="hero.since">Teaching since</span>
+        </div>
+      </div>
+
     </div>
   </section>
 

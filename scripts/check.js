@@ -340,16 +340,20 @@ function contrastRatio(a, b) {
 }
 
 const CONTRAST_PAIRS = [
-  ['gold-800', 'white', 'body link hover'],
-  ['navy', 'gold', 'active nav item'],
-  ['gold-200', 'navy', 'hero tertiary link hover'],
+  ['jade', 'white', 'body and prose links'],
+  ['jade', 'paper-2', 'links on the alternating surface'],
+  ['ink', 'gold', 'primary button label'],
+  ['gold-800', 'white', 'eyebrow and breadcrumb leaf'],
+  ['gold-800', 'paper-2', 'eyebrow on the alternating surface'],
+  ['gray-500', 'white', 'muted caption'],
+  ['gray-700', 'paper-2', 'secondary copy on the alternating surface'],
+  ['white', 'ink', 'footer and stats band copy'],
+  ['gold', 'ink', 'footer icons and stat suffixes'],
+  ['navy', 'gold', 'legacy gold surface'],
   ['info-ink', 'info-bg', 'info pill'],
   ['ok-ink', 'ok-bg', 'success pill'],
   ['warn-ink', 'warn-bg', 'warning pill'],
   ['purple-ink', 'purple-bg', 'category pill'],
-  ['white', 'navy', 'body copy on navy'],
-  ['gray-500', 'white', 'muted caption on white'],
-  ['gold-800', 'off-white', 'section kicker on the alt background'],
 ];
 
 function checkContrast() {
