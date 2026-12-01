@@ -2,10 +2,30 @@
 <html lang="en" data-lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0A2342">
 <title>Notices | Gyan Niketan English Secondary School</title>
 <meta name="description" content="Official notices, exam routines, holidays and events from Gyan Niketan English Secondary School.">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://saileshcdry.github.io/Gyan-Niketan-Website/notices.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gyan Niketan English Secondary School">
+<meta property="og:title" content="Notices | Gyan Niketan English Secondary School">
+<meta property="og:description" content="Official notices, exam routines, holidays and events from Gyan Niketan English Secondary School.">
+<meta property="og:url" content="https://saileshcdry.github.io/Gyan-Niketan-Website/notices.html">
+<meta property="og:image" content="https://saileshcdry.github.io/Gyan-Niketan-Website/Homepage.jpg">
+<meta property="og:image:alt" content="Gyan Niketan English Secondary School, Badan Nagar, Parsa-32">
+<meta property="og:locale" content="en_NP">
+<meta property="og:locale:alternate" content="ne_NP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Notices | Gyan Niketan English Secondary School">
+<meta name="twitter:description" content="Official notices, exam routines, holidays and events from Gyan Niketan English Secondary School.">
+<meta name="twitter:image" content="https://saileshcdry.github.io/Gyan-Niketan-Website/Homepage.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
@@ -24,9 +44,9 @@
   <section class="page-hero">
     <div class="container page-hero-inner">
       <nav class="breadcrumbs"><a href="index.html" data-i18n="page.home">Home</a><span>/</span><span data-i18n="noti.hero.tag">Notices</span></nav>
-      <span class="eyebrow" data-i18n="noti.hero.tag"></span>
-      <h1 data-i18n="noti.hero.title"></h1>
-      <p data-i18n="noti.hero.sub"></p>
+      <span class="eyebrow" data-i18n="noti.hero.tag">Notice Board</span>
+      <h1 data-i18n="noti.hero.title">Notices, News &amp; Announcements</h1>
+      <p data-i18n="noti.hero.sub">Official updates from the school office — searchable and categorised.</p>
     </div>
   </section>
 
@@ -37,11 +57,11 @@
           <input id="notices-search" type="search" data-i18n-attr="placeholder:noti.search">
         </div>
         <div class="notice-filters">
-          <button type="button" class="is-active" data-notice-filter="all"     data-i18n="noti.filter.all"></button>
-          <button type="button"                     data-notice-filter="exam"    data-i18n="noti.filter.exam"></button>
-          <button type="button"                     data-notice-filter="holiday" data-i18n="noti.filter.holiday"></button>
-          <button type="button"                     data-notice-filter="event"   data-i18n="noti.filter.event"></button>
-          <button type="button"                     data-notice-filter="general" data-i18n="noti.filter.general"></button>
+          <button type="button" class="is-active" data-notice-filter="all"     data-i18n="noti.filter.all">All</button>
+          <button type="button"                     data-notice-filter="exam"    data-i18n="noti.filter.exam">Exams</button>
+          <button type="button"                     data-notice-filter="holiday" data-i18n="noti.filter.holiday">Holidays</button>
+          <button type="button"                     data-notice-filter="event"   data-i18n="noti.filter.event">Events</button>
+          <button type="button"                     data-notice-filter="general" data-i18n="noti.filter.general">General</button>
         </div>
       </div>
       <div class="notice-list" id="notices-grid"></div>

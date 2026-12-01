@@ -1,0 +1,33 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    name: Content, i18n and link checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: JavaScript syntax
+        run: |
+          for f in js/*.js scripts/*.js; do
+            node --check "$f" || exit 1
+          done
+          echo "All scripts parse."
+
+      - name: Data, i18n, links and metadata
+        run: node scripts/check.js
+
+      - name: JSON data files parse
+        run: |
+          node -e "for (const f of ['data/notices.json','data/gallery.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
+          echo "JSON data OK."

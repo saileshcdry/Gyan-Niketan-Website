@@ -12,6 +12,7 @@
 
   var TOKEN_KEY  = 'gn-gh-token';
   var REPO_KEY   = 'gn-gh-repo';
+  var BRANCH_KEY = 'gn-gh-branch';
   var NOTICE_CATS  = ['general', 'exam', 'holiday', 'event'];
   var GALLERY_CATS = ['school', 'classroom', 'lab', 'sports', 'event'];
   var API = 'https://api.github.com/repos/';
@@ -38,12 +39,52 @@
     });
   }
 
-  /* ---------- auth ---------- */
+  /* ---------- auth ----------
+     The token is kept in sessionStorage only: it disappears when the
+     tab closes, and any token left in localStorage by an older version
+     of this page is migrated once and then deleted. */
+
+  function storeGet(key) {
+    try {
+      return sessionStorage.getItem(key) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+  function storeSet(key, value) {
+    try {
+      sessionStorage.setItem(key, value);
+      localStorage.removeItem(key);
+    } catch (e) { /* private mode — sign-in simply won't persist */ }
+  }
+  function storeClear(key) {
+    try {
+      sessionStorage.removeItem(key);
+      localStorage.removeItem(key);
+    } catch (e) {}
+  }
+  /* One-time cleanup of tokens written by the old localStorage version. */
+  function migrateLegacyToken() {
+    try {
+      var legacy = localStorage.getItem(TOKEN_KEY);
+      if (legacy) {
+        sessionStorage.setItem(TOKEN_KEY, legacy);
+        localStorage.removeItem(TOKEN_KEY);
+        log('Migrated token from localStorage to sessionStorage');
+      }
+      var legacyRepo = localStorage.getItem(REPO_KEY);
+      if (legacyRepo) {
+        if (!storeGet(REPO_KEY)) sessionStorage.setItem(REPO_KEY, legacyRepo);
+        localStorage.removeItem(REPO_KEY);
+      }
+    } catch (e) {}
+  }
 
   function getCreds() {
     return {
-      token: localStorage.getItem(TOKEN_KEY) || '',
-      repo:  localStorage.getItem(REPO_KEY)  || ''
+      token:  storeGet(TOKEN_KEY),
+      repo:   storeGet(REPO_KEY),
+      branch: storeGet(BRANCH_KEY) || 'main'
     };
   }
   function isSignedIn() {
@@ -51,20 +92,49 @@
     return !!(c.token && c.repo);
   }
   function signIn() {
-    var token = (($('token') || {}).value || '').trim();
-    var repo  = (($('repo')  || {}).value || '').trim();
+    var token  = (($('token')  || {}).value || '').trim();
+    var repo   = (($('repo')   || {}).value || '').trim();
+    var branch = (($('branch') || {}).value || '').trim() || 'main';
     if (!token || !repo) {
       setStatus($('login-status'), 'Please enter both repository and token.', 'error');
       return;
     }
-    localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(REPO_KEY, repo);
-    log('Signing in with repo=' + repo);
-    showDash();
+    if (!/^[^\s\/]+\/[^\s\/]+$/.test(repo)) {
+      setStatus($('login-status'), 'Repository must look like owner/name.', 'error');
+      return;
+    }
+    storeSet(TOKEN_KEY, token);
+    storeSet(REPO_KEY, repo);
+    storeSet(BRANCH_KEY, branch);
+    log('Signing in with repo=' + repo + ' branch=' + branch);
+    return checkAuth();
+  }
+  /* Verifies the token actually works before showing the dashboard,
+     so an expired PAT fails loudly instead of looking like an empty repo. */
+  function checkAuth() {
+    var c = getCreds();
+    setStatus($('login-status'), 'Checking token…', 'info');
+    return fetch('https://api.github.com/repos/' + c.repo, {
+      headers: { 'Authorization': 'token ' + c.token, 'Accept': 'application/vnd.github+json' }
+    }).then(function (res) {
+      if (res.status === 401) throw new Error('That token was rejected. Check that it is valid and not expired.');
+      if (res.status === 403) throw new Error('GitHub rate limit or permission problem (403). Try again in a minute.');
+      if (res.status === 404) throw new Error('Repository not found, or the token has no access to it.');
+      if (!res.ok) throw new Error('GitHub returned ' + res.status + '.');
+      setStatus($('login-status'), '', '');
+      showDash();
+    }).catch(function (err) {
+      storeClear(TOKEN_KEY);
+      storeClear(REPO_KEY);
+      storeClear(BRANCH_KEY);
+      showLogin();
+      setStatus($('login-status'), 'Sign-in failed: ' + err.message, 'error');
+    });
   }
   function signOut() {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(REPO_KEY);
+    storeClear(TOKEN_KEY);
+    storeClear(REPO_KEY);
+    storeClear(BRANCH_KEY);
     log('Sign out clicked');
     showLogin();
   }
@@ -89,7 +159,8 @@
       method: method,
       headers: {
         'Authorization': 'token ' + c.token,
-        'Accept': 'application/vnd.github.v3+json'
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
       }
     };
     if (body) {
@@ -98,12 +169,23 @@
     }
     log('GitHub API ' + method + ' ' + path);
     return fetch(url, opts).then(function (res) {
-      return res.json().then(function (data) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
         if (!res.ok) {
-          var msg = data.message || res.statusText;
-          if (res.status === 409) msg = 'Conflict: ' + msg + ' (refresh and retry)';
-          if (res.status === 422) msg = 'Unprocessable: ' + msg;
-          throw new Error(msg);
+          var msg = (data && data.message) || res.statusText || ('HTTP ' + res.status);
+          if (res.status === 401) {
+            signOut();
+            msg = 'Your token was rejected or has expired. Please sign in again.';
+          }
+          if (res.status === 403 && /rate limit/i.test(msg)) {
+            msg = 'GitHub rate limit reached. Wait a minute and retry.';
+          }
+          if (res.status === 409) msg = 'Someone else changed this file. Reload the dashboard and try again.';
+          if (res.status === 422 && /sha/i.test(msg)) {
+            msg = 'The file changed on GitHub since you loaded it. Reload the dashboard and try again.';
+          }
+          var err = new Error(msg);
+          err.status = res.status;
+          throw err;
         }
         return data;
       });
@@ -111,8 +193,10 @@
   }
   function b64encode(str) { return btoa(unescape(encodeURIComponent(str))); }
   function b64decode(str) { return decodeURIComponent(escape(atob(str.replace(/\s/g, '')))); }
+  function activeBranch() { return getCreds().branch || 'main'; }
+
   function readJSONFile(path) {
-    return ghFetch('GET', path).then(function (data) {
+    return ghFetch('GET', path + '?ref=' + encodeURIComponent(activeBranch())).then(function (data) {
       return { data: JSON.parse(b64decode(data.content)), sha: data.sha };
     });
   }
@@ -120,10 +204,41 @@
     var body = {
       message: message || 'Update ' + path,
       content: b64encode(JSON.stringify(data, null, 2)),
-      branch: 'main'
+      branch: activeBranch()
     };
     if (sha) body.sha = sha;
     return ghFetch('PUT', path, body);
+  }
+  function writeBinaryFile(path, base64Content, message, sha) {
+    var body = {
+      message: message,
+      content: base64Content,
+      branch: activeBranch()
+    };
+    /* Replacing a file that already exists requires its current sha. */
+    if (sha) body.sha = sha;
+    return ghFetch('PUT', path, body);
+  }
+
+  function getSha(path) {
+    return ghFetch('GET', path + '?ref=' + encodeURIComponent(activeBranch()))
+      .then(function (data) { return data.sha; });
+  }
+  /* Removes a blob from the repo so replaced/deleted photos don't
+     accumulate in git history forever. Failures are non-fatal. */
+  function deleteBlob(path, message) {
+    if (!path || !/^assets\//.test(path)) return Promise.resolve();
+    return ghFetch('GET', path + '?ref=' + encodeURIComponent(activeBranch()))
+      .then(function (data) {
+        return ghFetch('DELETE', path, {
+          message: message || ('Delete ' + path),
+          sha: data.sha,
+          branch: activeBranch()
+        });
+      })
+      .catch(function (err) {
+        log('Could not delete ' + path + ': ' + err.message);
+      });
   }
 
   /* ---------- schema normalisation ---------- */
@@ -141,25 +256,55 @@
     notices: [],
     gallery: [],
     noticesSha: null,
-    gallerySha: null
+    gallerySha: null,
+    error: null
   };
+
+  /* While a load has failed we must not write: a PUT built from an
+     empty in-memory list would wipe the file on GitHub. */
+  function setReadOnly(readOnly, message) {
+    state.error = readOnly ? (message || 'Could not load data') : null;
+    ['add-notice-btn', 'add-photo-btn'].forEach(function (id) {
+      var btn = $(id);
+      if (btn) btn.disabled = !!readOnly;
+    });
+  }
 
   /* Schedule currently attached to the notice being edited/created.
      null = none. Object with { type: 'matrix', ... } = attached. */
   var currentSchedule = null;
 
+  /* A missing file is fine (first run); any other failure is not. */
+  function loadJSONFile(path) {
+    return readJSONFile(path)
+      .then(function (r) { return { data: r.data, sha: r.sha, error: null }; })
+      .catch(function (err) {
+        if (err && err.status === 404) return { data: [], sha: null, error: null };
+        log('Load error for ' + path + ': ' + err.message);
+        return { data: null, sha: null, error: err.message || 'Unknown error' };
+      });
+  }
+
   function loadData() {
     setStatus($('status'), 'Loading…', 'info');
     Promise.all([
-      readJSONFile('data/notices.json').catch(function (e) {
-        log('Notices load error: ' + e.message);
-        return { data: [], sha: null };
-      }),
-      readJSONFile('data/gallery.json').catch(function (e) {
-        log('Gallery load error: ' + e.message);
-        return { data: [], sha: null };
-      })
+      loadJSONFile('data/notices.json'),
+      loadJSONFile('data/gallery.json')
     ]).then(function (r) {
+      var problems = [r[0].error, r[1].error].filter(Boolean);
+      if (problems.length) {
+        setReadOnly(true, problems[0]);
+        state.notices = []; state.gallery = [];
+        state.noticesSha = null; state.gallerySha = null;
+        setStatus($('status'),
+          'Could not load the content from GitHub: ' + problems[0] +
+          ' — editing is disabled until this works, so nothing can be overwritten.',
+          'error');
+        renderNotices();
+        renderGallery();
+        return;
+      }
+      setReadOnly(false);
       state.notices    = (r[0].data || []).map(normalizeNotice);
       state.noticesSha = r[0].sha;
       state.gallery    = r[1].data || [];
@@ -168,8 +313,61 @@
       renderNotices();
       renderGallery();
     }).catch(function (err) {
+      setReadOnly(true, err.message);
       log('Load error: ' + err.message);
       setStatus($('status'), 'Failed to load data: ' + err.message, 'error');
+    });
+  }
+
+  /* ---------- modal helpers ----------
+     Backdrop click and Escape both close, focus moves into the dialog
+     and returns to the button that opened it. */
+
+  var lastFocused = null;
+  var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), ' +
+                  'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  function showModal(el) {
+    if (!el) return;
+    lastFocused = document.activeElement;
+    show(el);
+    var first = el.querySelector('input:not([type="hidden"]), select, textarea, button');
+    if (first) first.focus();
+  }
+  function hideModal(el) {
+    if (!el) return;
+    hide(el);
+    if (lastFocused && document.contains(lastFocused) && typeof lastFocused.focus === 'function') {
+      lastFocused.focus();
+    }
+    lastFocused = null;
+  }
+  function trapTab(e, root) {
+    if (e.key !== 'Tab') return;
+    var items = root.querySelectorAll(FOCUSABLE);
+    if (!items.length) return;
+    var first = items[0];
+    var last = items[items.length - 1];
+    var active = document.activeElement;
+    if (e.shiftKey && (active === first || !root.contains(active))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (active === last || !root.contains(active))) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+  function setupModals() {
+    [['notice-modal', closeNoticeModal], ['photo-modal', closePhotoModal]].forEach(function (pair) {
+      var el = $(pair[0]);
+      if (!el) return;
+      el.addEventListener('click', function (e) {
+        if (e.target === el) pair[1]();
+      });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { e.stopPropagation(); pair[1](); return; }
+        trapTab(e, e.currentTarget);
+      });
     });
   }
 
@@ -179,6 +377,11 @@
     var list = $('notices-list');
     if (!list) return;
     list.innerHTML = '';
+    if (state.error) {
+      list.innerHTML = '<p>Content could not be loaded — editing is disabled. ' +
+        'Check the message above, then reload the page.</p>';
+      return;
+    }
     if (!state.notices.length) {
       list.innerHTML = '<p>No notices yet. Click "+ Add Notice" to create one.</p>';
       return;
@@ -211,15 +414,17 @@
     });
   }
 
-  function openNoticeModal() {
-    show($('notice-modal'));
-    currentSchedule = null;
+  /* Opens the notice form. `fresh` is used by the "+ Add Notice"
+     button; editing keeps whatever routine the notice already has. */
+  function openNoticeModal(fresh) {
+    if (fresh) currentSchedule = null;
     var fileInput = $('n-schedule-file');
     if (fileInput) fileInput.value = '';
     updateScheduleStatus();
+    showModal($('notice-modal'));
   }
   function closeNoticeModal() {
-    hide($('notice-modal'));
+    hideModal($('notice-modal'));
     var f = $('notice-form'); if (f) f.reset();
     if ($('n-id')) $('n-id').value = '';
     if ($('notice-modal-title')) $('notice-modal-title').textContent = 'Add Notice';
@@ -244,22 +449,27 @@
     $('n-ex-en').value = n.excerpt_en || n.message_en || '';
     $('n-ex-np').value = n.excerpt_np || n.message_np || '';
 
-    /* Load existing schedule into the preview */
-    currentSchedule = (n.schedule && (
-      (n.schedule.type === 'matrix' && n.schedule.rows && n.schedule.rows.length) ||
-      (Array.isArray(n.schedule) && n.schedule.length)
-    )) ? n.schedule : null;
+    /* Keep the existing routine so editing a notice can never
+       silently drop it. "Remove routine" clears it explicitly. */
+    currentSchedule = n.schedule || null;
+
     var fileInput = $('n-schedule-file');
     if (fileInput) fileInput.value = '';
     updateScheduleStatus();
 
-    openNoticeModal();
+    if ($('n-expires')) $('n-expires').value = n.expires || '';
+
+    openNoticeModal(false);
   }
 
   function saveNotice(e) {
     if (e) e.preventDefault();
+    if (state.error) {
+      setStatus($('status'), 'Editing is disabled until the content loads.', 'error');
+      return;
+    }
     var id = $('n-id').value || 'n-' + Date.now();
-    var notice = {
+    var patch = {
       id: id,
       date: $('n-date').value,
       cat: $('n-cat').value,
@@ -268,24 +478,47 @@
       excerpt_en: $('n-ex-en').value,
       excerpt_np: $('n-ex-np').value
     };
-    if (!notice.title_en && !notice.title_np) { alert('Title is required.'); return; }
-    if (NOTICE_CATS.indexOf(notice.cat) === -1) { alert('Invalid category.'); return; }
+    if (!patch.title_en && !patch.title_np) { alert('Title is required.'); return; }
+    if (NOTICE_CATS.indexOf(patch.cat) === -1) { alert('Invalid category.'); return; }
+    if (patch.date && !/^\d{4}-\d{2}-\d{2}$/.test(patch.date)) { alert('Date must be YYYY-MM-DD.'); return; }
 
-    /* Attach schedule if one is present */
-    if (currentSchedule) {
-      notice.schedule = currentSchedule;
-    }
+    var expires = ($('n-expires') && $('n-expires').value || '').trim();
+    if (expires) patch.expires = expires;
 
-    commitNotice(notice);
+    commitNotice(patch, expires ? null : 'expires');
   }
 
-  function commitNotice(notice) {
+  /* `dropKey` removes an optional field that the form cleared. */
+  function commitNotice(patch, dropKey) {
     var list = state.notices.slice();
     var idx = -1;
     for (var i = 0; i < list.length; i++) {
-      if (list[i].id === notice.id) { idx = i; break; }
+      if (list[i].id === patch.id) { idx = i; break; }
     }
-    if (idx >= 0) list[idx] = notice; else list.push(notice);
+
+    var record;
+    if (idx >= 0) {
+      /* Start from the stored record so fields the form does not know
+         about (attachment, legacy message_*, etc.) survive an edit. */
+      record = {};
+      for (var key in list[idx]) {
+        if (Object.prototype.hasOwnProperty.call(list[idx], key)) record[key] = list[idx][key];
+      }
+      for (var key2 in patch) {
+        if (Object.prototype.hasOwnProperty.call(patch, key2)) record[key2] = patch[key2];
+      }
+    } else {
+      record = patch;
+    }
+
+    if (dropKey) delete record[dropKey];
+
+    /* The routine is owned by currentSchedule, not the text fields. */
+    if (currentSchedule) record.schedule = currentSchedule;
+    else delete record.schedule;
+
+    if (idx >= 0) list[idx] = record; else list.push(record);
+    var notice = record;
     setStatus($('status'), 'Saving notice…', 'info');
     writeJSONFile('data/notices.json', list, state.noticesSha, 'Save notice ' + notice.id)
       .then(function () {
@@ -402,18 +635,6 @@
     };
   }
 
-  /* Lazy-load SheetJS for .xlsx / .xls parsing */
-  function loadSheetJS() {
-    if (window.XLSX) return Promise.resolve(window.XLSX);
-    return new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = 'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js';
-      s.onload = function () { window.XLSX ? resolve(window.XLSX) : reject(new Error('XLSX failed to load')); };
-      s.onerror = function () { reject(new Error('Could not load XLSX parser')); };
-      document.head.appendChild(s);
-    });
-  }
-
   /* File input change handler — reads the file and parses to a schedule. */
   function handleScheduleFile(e) {
     var file = e.target.files && e.target.files[0];
@@ -431,24 +652,12 @@
       }).catch(function (err) { fail(err.message); });
 
     } else if (ext === 'xlsx' || ext === 'xls') {
-      loadSheetJS().then(function (XLSX) {
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-          try {
-            var wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
-            var sheet = wb.Sheets[wb.SheetNames[0]];
-            var rows = XLSX.utils.sheet_to_json(sheet, { header: 1, blankrows: false, defval: '' });
-            var schedule = rowsToSchedule(rows);
-            if (!schedule) { fail('No data rows found.'); return; }
-            applySchedule(schedule);
-          } catch (err) { fail(err.message); }
-        };
-        reader.onerror = function () { fail('Could not read file.'); };
-        reader.readAsArrayBuffer(file);
-      }).catch(function (err) { fail(err.message); });
-
+      /* Deliberately no in-browser Excel parser: it would mean loading a
+         third-party script into the page that holds the access token.
+         Exporting to CSV is one menu click in Excel and LibreOffice. */
+      fail('Excel files are not read in the browser. In Excel use File → Save As → CSV, then upload the .csv.');
     } else {
-      fail('Unsupported file type. Use .csv, .xlsx or .xls.');
+      fail('Unsupported file type. Upload a .csv file.');
     }
   }
 
@@ -492,6 +701,10 @@
     var list = $('gallery-list');
     if (!list) return;
     list.innerHTML = '';
+    if (state.error) {
+      list.innerHTML = '<p>Content could not be loaded — editing is disabled.</p>';
+      return;
+    }
     if (!state.gallery.length) {
       list.innerHTML = '<p>No photos yet. Click "+ Upload Photo" to add one.</p>';
       return;
@@ -500,7 +713,7 @@
       var div = document.createElement('div');
       div.className = 'thumb';
       div.innerHTML =
-        '<img src="' + esc(g.src) + '" alt="" onerror="this.style.opacity=0.3">' +
+        '<img src="' + esc(g.src) + '" alt="" loading="lazy">' +
         '<div class="cap">' +
           '<span class="cap-title">' + esc(g.title_en || g.title_np || 'Untitled') + '</span>' +
           '<span class="cap-actions">' +
@@ -510,6 +723,14 @@
         '</div>';
       list.appendChild(div);
     });
+    /* Inline event handlers are blocked by the page's CSP, so broken
+       thumbnails are dimmed through a delegated capture listener. */
+    if (!list.dataset.errorBound) {
+      list.addEventListener('error', function (ev) {
+        if (ev.target && ev.target.tagName === 'IMG') ev.target.classList.add('is-missing');
+      }, true);
+      list.dataset.errorBound = '1';
+    }
     Array.prototype.forEach.call(list.querySelectorAll('.edit-photo'), function (b) {
       b.addEventListener('click', function () { editPhoto(b.getAttribute('data-id')); });
     });
@@ -518,9 +739,9 @@
     });
   }
 
-  function openPhotoModal() { show($('photo-modal')); }
+  function openPhotoModal() { showModal($('photo-modal')); }
   function closePhotoModal() {
-    hide($('photo-modal'));
+    hideModal($('photo-modal'));
     var f = $('photo-form'); if (f) f.reset();
     if ($('p-id')) $('p-id').value = '';
     if ($('p-existing-src')) $('p-existing-src').value = '';
@@ -544,6 +765,10 @@
 
   function savePhoto(e) {
     if (e) e.preventDefault();
+    if (state.error) {
+      setStatus($('status'), 'Editing is disabled until the content loads.', 'error');
+      return;
+    }
     var id = $('p-id').value || 'g-' + Date.now();
     var cat = $('p-cat').value;
     var titleEn = $('p-title-en').value.trim();
@@ -570,20 +795,23 @@
       var filename = id + '.' + ext;
       var path = 'assets/gallery/' + filename;
       setStatus($('status'), 'Uploading photo…', 'info');
-      ghFetch('PUT', path, {
-        message: 'Upload gallery photo ' + filename,
-        content: base64,
-        branch: 'main'
-      }).then(function () {
-        updateGalleryEntry(id, cat, titleEn, titleNp, path);
-      }).catch(function (err) {
-        setStatus($('status'), 'Upload failed: ' + err.message, 'error');
-      });
+      var isReplace = existingSrc === path;
+      var message = existingSrc ? ('Replace gallery photo ' + filename) : ('Upload gallery photo ' + filename);
+
+      /* Same filename means the blob already exists: look up its sha first. */
+      (isReplace ? getSha(path).catch(function () { return null; }) : Promise.resolve(null))
+        .then(function (sha) { return writeBinaryFile(path, base64, message, sha); })
+        .then(function () {
+          updateGalleryEntry(id, cat, titleEn, titleNp, path, existingSrc);
+        })
+        .catch(function (err) {
+          setStatus($('status'), 'Upload failed: ' + err.message, 'error');
+        });
     };
     reader.readAsDataURL(file);
   }
 
-  function updateGalleryEntry(id, cat, titleEn, titleNp, src) {
+  function updateGalleryEntry(id, cat, titleEn, titleNp, src, oldSrc) {
     var list = state.gallery.slice();
     var idx = -1;
     for (var i = 0; i < list.length; i++) {
@@ -593,6 +821,12 @@
     if (idx >= 0) list[idx] = entry; else list.push(entry);
     setStatus($('status'), 'Saving gallery…', 'info');
     writeJSONFile('data/gallery.json', list, state.gallerySha, 'Save gallery photo ' + id)
+      .then(function () {
+        /* If the new upload has a different filename, remove the old blob. */
+        if (oldSrc && oldSrc !== src) {
+          return deleteBlob(oldSrc, 'Remove replaced photo ' + oldSrc);
+        }
+      })
       .then(function () {
         closePhotoModal();
         setStatus($('status'), 'Photo saved.', 'ok');
@@ -604,10 +838,17 @@
   }
 
   function deletePhoto(id) {
-    if (!confirm('Delete this photo?')) return;
+    if (!confirm('Delete this photo? The image file is removed from the repository too.')) return;
+    var removed = null;
+    for (var i = 0; i < state.gallery.length; i++) {
+      if (state.gallery[i].id === id) { removed = state.gallery[i]; break; }
+    }
     var list = state.gallery.filter(function (g) { return g.id !== id; });
     setStatus($('status'), 'Deleting photo…', 'info');
     writeJSONFile('data/gallery.json', list, state.gallerySha, 'Delete photo ' + id)
+      .then(function () {
+        if (removed && removed.src) return deleteBlob(removed.src, 'Remove photo ' + removed.src);
+      })
       .then(function () { setStatus($('status'), 'Photo deleted.', 'ok'); loadData(); })
       .catch(function (err) { setStatus($('status'), 'Delete failed: ' + err.message, 'error'); });
   }
@@ -638,13 +879,28 @@
       if (missing.length) log('Missing elements: ' + missing.join(', '));
       log('DOMContentLoaded — wiring up UI');
 
+      migrateLegacyToken();
+
+      var creds = getCreds();
+      if ($('repo') && !$('repo').value) {
+        $('repo').value = creds.repo || 'saileshcdry/Gyan-Niketan-Website';
+      }
+      if ($('branch') && !$('branch').value) {
+        $('branch').value = creds.branch || 'main';
+      }
+
+      if ($('token')) {
+        $('token').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); signIn(); }
+        });
+      }
       if ($('login-btn'))   $('login-btn').addEventListener('click', signIn);
       if ($('signout-btn')) $('signout-btn').addEventListener('click', signOut);
 
       if ($('notice-form')) $('notice-form').addEventListener('submit', saveNotice);
       if ($('photo-form'))  $('photo-form').addEventListener('submit', savePhoto);
 
-      if ($('add-notice-btn')) $('add-notice-btn').addEventListener('click', openNoticeModal);
+      if ($('add-notice-btn')) $('add-notice-btn').addEventListener('click', function () { openNoticeModal(true); });
       if ($('add-photo-btn'))  $('add-photo-btn').addEventListener('click', openPhotoModal);
       if ($('notice-cancel'))  $('notice-cancel').addEventListener('click', closeNoticeModal);
       if ($('photo-cancel'))   $('photo-cancel').addEventListener('click', closePhotoModal);
@@ -654,6 +910,7 @@
       if ($('n-schedule-clear')) $('n-schedule-clear').addEventListener('click', clearSchedule);
 
       setupTabs();
+      setupModals();
 
       log('All event listeners attached. Ready.');
 

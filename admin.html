@@ -2,10 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src https://api.github.com; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0A2342">
 <title>Admin | Gyan Niketan</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
@@ -24,6 +30,9 @@
 
   <label for="repo">GitHub repository (owner/name)</label>
   <input id="repo" type="text" placeholder="saileshcdry/Gyan-Niketan-Website" autocomplete="off">
+
+  <label for="branch">Branch</label>
+  <input id="branch" type="text" placeholder="main" autocomplete="off" value="main">
 
   <label for="token">Personal Access Token</label>
   <input id="token" type="password" placeholder="github_pat_…" autocomplete="off">
@@ -45,7 +54,10 @@
     <li>Permissions → <em>Contents: Read and write</em></li>
     <li>Generate, copy the token, paste it above</li>
   </ol>
-  <p class="help">The token is stored only in this browser. Click <em>Sign out</em> when using a shared computer.</p>
+  <p class="help">
+    The token is kept in this tab's session storage only — it is forgotten when the tab
+    closes. Click <em>Sign out</em> when using a shared computer.
+  </p>
 </div>
 
 <!-- ============================================================
@@ -69,7 +81,7 @@
       <button type="button" data-tab="gallery">Gallery</button>
     </div>
 
-    <div id="status" class="admin-status" hidden></div>
+    <div id="status" class="admin-status" role="status" aria-live="polite" hidden></div>
 
     <!-- ---------- NOTICES TAB ---------- -->
     <div id="tab-notices">
@@ -100,7 +112,7 @@
      NOTICE MODAL
      ============================================================ -->
 <div class="admin-modal-backdrop" id="notice-modal" hidden>
-  <div class="admin-modal">
+  <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="notice-modal-title">
     <h3 id="notice-modal-title">Add Notice</h3>
     <form id="notice-form">
       <input type="hidden" id="n-id">
@@ -140,16 +152,27 @@
         <textarea id="n-ex-np" rows="4"></textarea>
       </div>
 
+      <div class="field">
+        <label for="n-expires">Hide from the website after (optional)</label>
+        <input type="date" id="n-expires">
+        <p class="help" style="font-size:.82rem; color:var(--gray-500); margin-top:6px;">
+          Leave empty to keep the notice on the site permanently. The notice always
+          remains visible here in the admin panel.
+        </p>
+      </div>
+
       <hr style="margin:22px 0 18px; border:0; border-top:1px solid var(--gray-100);">
 
       <div class="field">
-        <label for="n-schedule-file">Exam Routine — CSV / Excel (optional)</label>
-        <input type="file" id="n-schedule-file" accept=".csv,.xlsx,.xls">
+        <label for="n-schedule-file">Exam Routine — CSV (optional)</label>
+        <input type="file" id="n-schedule-file" accept=".csv,.txt,text/csv">
         <p class="help" style="font-size:.82rem; color:var(--gray-500); margin-top:6px;">
-          Upload a spreadsheet with dates in the first column and one column per class
+          Export your spreadsheet as <strong>CSV</strong> (Excel: File → Save As → CSV) and
+          upload it here. First column = dates, then one column per class
           (e.g. <code>Class PG</code>, <code>Class Nursery</code>, … , <code>Class 10</code>).
-          The routine will appear inside the notice letterhead as a formatted table, and the
-          paper will automatically switch to <strong>A4 landscape</strong> when printed.
+          The routine appears inside the notice letterhead as a formatted table, and the
+          paper switches to <strong>A4 landscape</strong> automatically when printed.
+          Excel files are deliberately not parsed in the browser.
         </p>
       </div>
 
@@ -171,7 +194,7 @@
      PHOTO MODAL
      ============================================================ -->
 <div class="admin-modal-backdrop" id="photo-modal" hidden>
-  <div class="admin-modal">
+  <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
     <h3 id="photo-modal-title">Upload Photo</h3>
     <form id="photo-form">
       <input type="hidden" id="p-id">
@@ -199,7 +222,7 @@
       </div>
 
       <div class="field">
-        <label for="p-file">Photo <span id="p-file-hint">(JPG/PNG, max ~2 MB)</span></label>
+        <label for="p-file">Photo <span id="p-file-hint">(JPG/PNG/WebP, max 2 MB — larger photos are rejected)</span></label>
         <input type="file" id="p-file" accept="image/jpeg,image/png,image/webp">
       </div>
 

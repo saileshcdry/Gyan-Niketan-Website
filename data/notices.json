@@ -65,6 +65,7 @@
         { "date": "06/29", "subjects": ["Math Oral", "Hygiene", "Table", "Drawing", "Assignment", "Assignment", "English", "Nepali", "Social", "Health", "Opt Math", "English", "Opt Math", "Science"] },
         { "date": "06/30", "subjects": ["Math", "Math", "—", "Table", "Computer", "Nepali", "Assignment", "Math", "Science", "C-Math", "Nepali", "Math", "Social", "English"] }
       ]
-    }
+    },
+    "attachment": "assets/notice/exam-routine-2083.csv"
   }
 ]

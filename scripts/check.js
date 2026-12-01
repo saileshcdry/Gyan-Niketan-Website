@@ -1,0 +1,410 @@
+#!/usr/bin/env node
+/**
+ * scripts/check.js — dependency-free integrity checks for the static site.
+ *
+ * Catches the failure modes that have actually happened in this repo:
+ *   • a gallery/notice entry pointing at a file that isn't there
+ *   • a notice `schedule` the public renderer cannot understand
+ *   • an i18n key used in markup that isn't in the dictionaries
+ *     (or defined in English but never translated)
+ *   • a page that lost its CSP / canonical / OG metadata
+ *   • a local href/src that 404s
+ *
+ * Run with:  node scripts/check.js
+ * Exit code 1 on error, 0 otherwise (warnings never fail the build).
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const errors = [];
+const warnings = [];
+const ok = [];
+
+const err = (msg) => errors.push(msg);
+const warn = (msg) => warnings.push(msg);
+const pass = (msg) => ok.push(msg);
+
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
+const relPath = (p) => path.relative(ROOT, p).split(path.sep).join('/');
+
+const NOTICE_CATS = ['exam', 'holiday', 'event', 'general'];
+const GALLERY_CATS = ['school', 'classroom', 'lab', 'sports', 'event'];
+
+/* ------------------------------------------------------------------ */
+/* 1 · JSON data files                                                */
+/* ------------------------------------------------------------------ */
+
+function loadJSON(rel) {
+  if (!exists(rel)) {
+    err(`${rel}: file is missing`);
+    return null;
+  }
+  try {
+    return JSON.parse(read(rel));
+  } catch (e) {
+    err(`${rel}: invalid JSON — ${e.message}`);
+    return null;
+  }
+}
+
+function checkNotices() {
+  const notices = loadJSON('data/notices.json');
+  if (!notices) return;
+  if (!Array.isArray(notices)) {
+    err('data/notices.json: must be an array');
+    return;
+  }
+
+  const ids = new Set();
+  notices.forEach((n, i) => {
+    const where = `data/notices.json[${i}]${n && n.id ? ` (${n.id})` : ''}`;
+    if (!n || typeof n !== 'object') { err(`${where}: not an object`); return; }
+
+    if (!n.id) err(`${where}: missing "id"`);
+    else if (ids.has(n.id)) err(`${where}: duplicate id "${n.id}"`);
+    else ids.add(n.id);
+
+    if (!n.date || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)) {
+      err(`${where}: "date" must be YYYY-MM-DD (got ${JSON.stringify(n.date)})`);
+    }
+    if (NOTICE_CATS.indexOf(n.cat) === -1) {
+      err(`${where}: "cat" must be one of ${NOTICE_CATS.join(', ')} (got ${JSON.stringify(n.cat)})`);
+    }
+    if (!n.title_en && !n.title_np) err(`${where}: needs title_en or title_np`);
+    if (n.expires && !/^\d{4}-\d{2}-\d{2}$/.test(n.expires)) {
+      err(`${where}: "expires" must be YYYY-MM-DD`);
+    }
+    if (n.attachment && !exists(n.attachment)) {
+      err(`${where}: attachment "${n.attachment}" does not exist`);
+    }
+
+    /* schedule: legacy rows array OR the matrix shape produced by the admin panel —
+       both must be renderable by js/main.js */
+    if (n.schedule !== undefined) {
+      const s = n.schedule;
+      if (Array.isArray(s)) {
+        s.forEach((row, j) => {
+          if (!row || typeof row !== 'object') err(`${where}: schedule[${j}] is not an object`);
+        });
+      } else if (s && s.type === 'matrix') {
+        if (!Array.isArray(s.classes) || !s.classes.length) {
+          err(`${where}: matrix schedule needs a non-empty "classes" array`);
+        }
+        if (!Array.isArray(s.rows) || !s.rows.length) {
+          err(`${where}: matrix schedule needs a non-empty "rows" array`);
+        }
+        if (Array.isArray(s.classes) && Array.isArray(s.rows)) {
+          s.rows.forEach((row, j) => {
+            if (!row || !row.date) err(`${where}: schedule row ${j} has no "date"`);
+            const subjects = (row && row.subjects) || [];
+            if (subjects.length !== s.classes.length) {
+              err(`${where}: schedule row ${j} has ${subjects.length} subjects for ${s.classes.length} classes`);
+            }
+          });
+        }
+      } else {
+        err(`${where}: "schedule" must be an array of rows or a { type: "matrix" } object`);
+      }
+    }
+  });
+
+  pass(`data/notices.json: ${notices.length} notices validated`);
+}
+
+function checkGallery() {
+  const gallery = loadJSON('data/gallery.json');
+  if (!gallery) return;
+  if (!Array.isArray(gallery)) {
+    err('data/gallery.json: must be an array');
+    return;
+  }
+
+  const ids = new Set();
+  gallery.forEach((g, i) => {
+    const where = `data/gallery.json[${i}]${g && g.id ? ` (${g.id})` : ''}`;
+    if (!g || typeof g !== 'object') { err(`${where}: not an object`); return; }
+
+    if (!g.id) err(`${where}: missing "id"`);
+    else if (ids.has(g.id)) err(`${where}: duplicate id "${g.id}"`);
+    else ids.add(g.id);
+
+    if (GALLERY_CATS.indexOf(g.cat) === -1) {
+      err(`${where}: "cat" must be one of ${GALLERY_CATS.join(', ')} (got ${JSON.stringify(g.cat)})`);
+    }
+    if (!g.src) err(`${where}: missing "src"`);
+    else if (!exists(g.src)) {
+      err(`${where}: image "${g.src}" does not exist — this renders as a broken photo`);
+    }
+    if (!g.title_en && !g.title_np) err(`${where}: needs title_en or title_np`);
+  });
+
+  pass(`data/gallery.json: ${gallery.length} photos validated`);
+}
+
+/* ------------------------------------------------------------------ */
+/* 2 · i18n coverage                                                  */
+/* ------------------------------------------------------------------ */
+
+function parseDictionary(source, startMarker, endMarker) {
+  const start = source.indexOf(startMarker);
+  const end = endMarker ? source.indexOf(endMarker) : source.length;
+  if (start === -1) return null;
+  const block = source.slice(start, end === -1 ? source.length : end);
+  const map = new Map();
+  const re = /'([A-Za-z0-9_.\-]+)'\s*:\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
+  let m;
+  while ((m = re.exec(block))) {
+    map.set(m[1], m[2] !== undefined ? m[2] : m[3]);
+  }
+  return map;
+}
+
+/* Keys built at runtime as 'prefix' + value, or picked from a variable. */
+const DYNAMIC_PREFIXES = ['noti.cat.'];
+const DYNAMIC_KEYS = ['form.error.required', 'form.error.email'];
+
+function checkI18n() {
+  const src = read('js/i18n.js');
+  const en = parseDictionary(src, 'en: {', 'np: {');
+  /* the np block ends where the runtime code starts, otherwise the
+     `lang === 'np' ? 'ne' : 'en'` line is parsed as a dictionary entry */
+  const np = parseDictionary(src, 'np: {', 'Language runtime');
+  if (!en || !np) {
+    err('js/i18n.js: could not locate the en/np dictionaries');
+    return;
+  }
+
+  for (const key of en.keys()) {
+    if (!np.has(key)) err(`js/i18n.js: "${key}" has no Nepali translation`);
+  }
+  for (const key of np.keys()) {
+    if (!en.has(key)) err(`js/i18n.js: "${key}" exists in Nepali but not English`);
+  }
+
+  const used = new Set();
+  const files = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
+  for (const file of files) {
+    const html = read(file);
+    for (const m of html.matchAll(/data-i18n="([^"]+)"/g)) {
+      used.add(m[1]);
+      if (!en.has(m[1])) err(`${file}: data-i18n="${m[1]}" is not defined in js/i18n.js`);
+    }
+    for (const m of html.matchAll(/data-i18n-attr="([^"]+)"/g)) {
+      m[1].split(',').forEach((pair) => {
+        const key = pair.split(':')[1];
+        if (!key) return;
+        const k = key.trim();
+        used.add(k);
+        if (!en.has(k)) err(`${file}: data-i18n-attr key "${k}" is not defined in js/i18n.js`);
+      });
+    }
+  }
+
+  for (const file of fs.readdirSync(path.join(ROOT, 'js'))) {
+    if (!file.endsWith('.js')) continue;
+    const js = read(`js/${file}`);
+    for (const m of js.matchAll(/\bt\('([^']+)'\)/g)) {
+      used.add(m[1]);
+      if (!en.has(m[1])) err(`js/${file}: t('${m[1]}') is not defined in js/i18n.js`);
+    }
+  }
+  /* layout.js builds nav keys from a data model and emits data-i18n attributes */
+  const layout = read('js/layout.js');
+  for (const m of layout.matchAll(/key:\s*'([^']+)'/g)) {
+    used.add(m[1]);
+    if (!en.has(m[1])) err(`js/layout.js: nav key "${m[1]}" is not defined in js/i18n.js`);
+  }
+  for (const m of layout.matchAll(/data-i18n="([A-Za-z0-9_.]+)"/g)) {
+    used.add(m[1]);
+    if (!en.has(m[1])) err(`js/layout.js: data-i18n="${m[1]}" is not defined in js/i18n.js`);
+  }
+
+  /* Keys chosen at runtime (ternaries, table lookups) count as referenced. */
+  for (const file of fs.readdirSync(path.join(ROOT, 'js'))) {
+    if (!file.endsWith('.js')) continue;
+    for (const m of read(`js/${file}`).matchAll(/'([A-Za-z0-9_.\-]+)'/g)) {
+      if (en.has(m[1])) used.add(m[1]);
+    }
+  }
+
+  const dead = [...en.keys()].filter((k) => {
+    if (used.has(k)) return false;
+    if (DYNAMIC_KEYS.indexOf(k) !== -1) return false;
+    return !DYNAMIC_PREFIXES.some((p) => k.startsWith(p));
+  });
+  if (dead.length) {
+    warn(`js/i18n.js: ${dead.length} key(s) defined but never used — ${dead.join(', ')}`);
+  }
+
+  pass(`js/i18n.js: ${en.size} keys, EN/NP parity verified, ${used.size} references resolved`);
+}
+
+/* ------------------------------------------------------------------ */
+/* 3 · Local asset references resolve                                 */
+/* ------------------------------------------------------------------ */
+
+const SKIP = /^(https?:|mailto:|tel:|data:|javascript:|#|\/\/)/;
+
+function checkReferences() {
+  const files = [
+    ...fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')),
+    ...fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`),
+  ];
+
+  let checked = 0;
+  for (const file of files) {
+    const body = read(file);
+    const refs = new Set();
+    for (const m of body.matchAll(/(?:href|src)="([^"]+)"/g)) refs.add(m[1]);
+    /* references built in JS strings, e.g. src="' + f + '" — skip those with quotes */
+    for (const ref of refs) {
+      if (!ref || SKIP.test(ref) || /['"+]/.test(ref)) continue;
+      const clean = ref.split('?')[0].split('#')[0];
+      if (!clean) continue;
+      checked++;
+      if (!exists(clean)) err(`${file}: references "${clean}" which does not exist`);
+    }
+  }
+  pass(`${checked} local references resolved`);
+}
+
+
+/* ------------------------------------------------------------------ */
+/* 4 · Page metadata (CSP, canonical, OG, no dead scripts)            */
+/* ------------------------------------------------------------------ */
+
+function checkPages() {
+  const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
+  for (const page of pages) {
+    const html = read(page);
+    if (!/http-equiv="Content-Security-Policy"/.test(html)) {
+      err(`${page}: missing Content-Security-Policy meta tag`);
+    }
+    const noindexPage = page === 'admin.html' || page === '404.html';
+    if (!noindexPage) {
+      if (!/rel="canonical"/.test(html)) err(`${page}: missing canonical link`);
+      if (!/property="og:image"/.test(html)) err(`${page}: missing og:image`);
+      if (!/property="og:title"/.test(html)) err(`${page}: missing og:title`);
+    }
+    if (/js\/icons\.js/.test(html)) err(`${page}: references js/icons.js which no longer exists`);
+  }
+  pass(`${pages.length} pages: CSP + social metadata present`);
+}
+
+/* A shared contact block means the number only has to change in one place. */
+function checkContactConsistency() {
+  const layout = read('js/layout.js');
+  const phoneHref = (layout.match(/phoneHref:\s*'([^']+)'/) || [])[1];
+  const email = (layout.match(/email:\s*'([^']+)'/) || [])[1];
+  if (!phoneHref || !email) {
+    err('js/layout.js: CONTACT block is missing phoneHref/email');
+    return;
+  }
+  for (const page of fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
+    const html = read(page);
+    for (const m of html.matchAll(/href="tel:([^"]+)"/g)) {
+      if (m[1] !== phoneHref) warn(`${page}: tel:${m[1]} does not match CONTACT.phoneHref (${phoneHref})`);
+    }
+    for (const m of html.matchAll(/href="mailto:([^"]+)"/g)) {
+      if (m[1] !== email) warn(`${page}: mailto:${m[1]} does not match CONTACT.email (${email})`);
+    }
+  }
+  pass('contact details consistent with js/layout.js');
+}
+
+/* ------------------------------------------------------------------ */
+/* 5 · Regression guards for bugs that already happened once           */
+/* ------------------------------------------------------------------ */
+
+function checkRegressions() {
+  const noticesSrc = read('data/notices.json');
+  const mainJs = read('js/main.js');
+
+  /* The exam notice shipped a matrix routine that the renderer ignored
+     for months. If the data uses that shape, the renderer must support it. */
+  if (/"type"\s*:\s*"matrix"/.test(noticesSrc)) {
+    if (!/letterhead-schedule-matrix/.test(mainJs)) {
+      err('js/main.js: data/notices.json contains a matrix schedule but main.js cannot render one');
+    }
+    if (!/scheduleOf|matrixScheduleHTML/.test(mainJs)) {
+      err('js/main.js: matrix schedules are not handled by the notice renderer');
+    }
+  }
+
+  /* No third-party script may run on the page that holds the access token. */
+  const adminHtml = read('admin.html');
+  const adminJs = read('js/admin.js');
+  for (const [file, body] of [['admin.html', adminHtml], ['js/admin.js', adminJs]]) {
+    if (/unpkg\.com|cdnjs|jsdelivr|\.js\.org/.test(body)) {
+      err(`${file}: loads a remote script — the admin page holds the GitHub token`);
+    }
+    if (/integrity="/.test(body)) {
+      warn(`${file}: uses an integrity attribute; remind whoever added it that remote scripts are discouraged here`);
+    }
+  }
+
+  /* The README drifted from reality once already; keep it honest. */
+  const readme = read('README.md');
+  const removedFiles = ['css/notice-view.css', 'js/gallery-data.js', 'adminssions.html', 'js/icons.js'];
+  for (const gone of removedFiles) {
+    if (readme.includes(gone)) err(`README.md: still documents "${gone}", which no longer exists`);
+  }
+  const documentedPages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
+  for (const page of documentedPages) {
+    if (page !== '404.html' && !readme.includes(page)) {
+      warn(`README.md: does not mention ${page}`);
+    }
+  }
+
+  /* Tokens belong in session storage, not localStorage. */
+  if (/localStorage\.setItem\(\s*TOKEN_KEY/.test(adminJs)) {
+    err('js/admin.js: the access token is being written to localStorage');
+  }
+
+  readyPages();
+}
+
+function readyPages() {
+  const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
+  for (const page of pages) {
+    const html = read(page);
+    /* every icon the pages advertise must exist */
+    for (const m of html.matchAll(/href="(assets\/favicon[^"]+\.png|assets\/apple-touch-icon\.png)"/g)) {
+      if (!exists(m[1])) err(`${page}: icon "${m[1]}" is missing`);
+    }
+  }
+  pass('regression guards evaluated');
+}
+
+/* ------------------------------------------------------------------ */
+/* run                                                                */
+/* ------------------------------------------------------------------ */
+
+checkNotices();
+checkGallery();
+checkI18n();
+checkReferences();
+checkPages();
+checkContactConsistency();
+checkRegressions();
+
+const line = '─'.repeat(64);
+console.log(line);
+for (const m of ok) console.log(`  ✔ ${m}`);
+if (warnings.length) {
+  console.log(line);
+  for (const m of warnings) console.log(`  ! ${m}`);
+}
+if (errors.length) {
+  console.log(line);
+  for (const m of errors) console.log(`  ✘ ${m}`);
+  console.log(line);
+  console.log(`FAILED — ${errors.length} error(s), ${warnings.length} warning(s)`);
+  process.exit(1);
+}
+console.log(line);
+console.log(`OK — ${warnings.length} warning(s)`);
