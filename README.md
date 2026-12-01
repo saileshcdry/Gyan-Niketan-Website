@@ -14,8 +14,12 @@ A fast, dependency-free static site — plain HTML, CSS, and vanilla JavaScript.
 - **Self-contained layout** — header and footer are injected from `js/layout.js` on every page, so they are identical everywhere and the phone number/email live in one `CONTACT` object.
 - **English text in the HTML** — every `data-i18n` element also carries its English text, so pages are readable without JavaScript and stay indexable.
 - **Dynamic notices** — loaded from `data/notices.json`, searchable and filterable (Exam / Holiday / Event / General).
-- **Printable notice letterhead** — clicking a notice opens a formal letterhead with a Print button, automatic paper size (A5 for short notices, A4 for longer ones) and automatic landscape orientation for wide exam routines.
-- **Exam routines from a spreadsheet** — the admin panel parses an uploaded **CSV** into a class-by-date matrix and stores it on the notice; the letterhead renders it as a table and switches to A4 landscape when printed. Legacy row-based schedules (`[{date, time, subject, grade}]`) are still supported.
+- **Printable notice letterhead** — clicking a notice opens a formal letterhead with a Print button and automatic paper size (A5 for short notices, A4 for longer ones).
+- **Exam routines from a spreadsheet** — the admin panel parses an uploaded **CSV** into a class-by-date matrix and stores it on the notice; the letterhead renders it as a table, split into chunks of seven class columns so it stays legible on a phone and fits A4. Legacy row-based schedules (`[{date, time, subject, grade}]`) are still supported.
+- **Motion with a brake** — a hand-written CSS/JS motion layer: hero entrance cascade, slow ken-burns on the hero photo, scroll-reveal with stagger, a gold scroll-progress hairline, and hover states that lift and glide. Everything is switched off under `prefers-reduced-motion: reduce`.
+- **Mobile action bar** — on phones, a sticky *Apply for admission* / *Call the office* bar appears once the visitor scrolls past the hero.
+- **Privacy-first map** — Google Maps is loaded only when a visitor presses *Load interactive map*; no third-party iframe or script runs before that.
+- **No broken images** — a missing photo degrades into a designed monogram plate with the subject's initials, never a browser error icon.
 - **Photo gallery** — filterable by category with a full-screen lightbox (keyboard-navigable, focus-trapped).
 - **Enquiry forms that actually deliver** — both forms compose a real message to the school mailbox by default, or POST to your own form endpoint if you set one.
 - **Admin panel** — `admin.html` signs in with a GitHub fine-grained token and writes notices/photos straight to the repository via the Contents API. No backend, no database.
@@ -72,7 +76,6 @@ A fast, dependency-free static site — plain HTML, CSS, and vanilla JavaScript.
 │
 ├── css/
 │   ├── style.css           Global styles, tokens, header, footer, letterhead, print
-│   ├── pages.css           Inner-page layouts (cards, forms, tables, gallery)
 │   └── admin.css           Admin dashboard styles
 │
 ├── js/
@@ -284,6 +287,15 @@ An array of gallery items:
 
 ---
 
+## Design system & motion
+
+There is no framework, so the design is a small, deliberate set of tokens and components in `css/style.css`:
+
+- **Tokens** — navy/gold brand ramp (`--navy`, `--gold`, `--gold-600`, `--gold-800`, `--gold-100`, `--gold-50`), semantic inks for the category pills (`--info-ink`, `--ok-ink`, `--warn-ink`, `--purple-ink`), motion curve and duration tokens (`--ease-out`, `--ease-spring`, `--dur-fast`, `--dur`, `--dur-slow`) and type stacks including `--font-np` for Devanagari.
+- **Motion** — one titled block (`30c. MOTION SYSTEM`) holds every keyframe and behaviour, and one `prefers-reduced-motion` block at its end switches all of it off. Adding animation anywhere else is a bug, not a feature.
+- **Reveal** — `.reveal` elements fade and rise as they enter the viewport; `.done` is added ~900 ms later so card hovers return to their faster duration instead of inheriting the entrance transition.
+- **Contrast is enforced** — `scripts/check.js` parses the `:root` tokens and asserts WCAG AA for the real pairings (link hover, active nav, pills, hero link, muted captions). Change a token carelessly and CI tells you.
+
 ## Accessibility
 
 What is actually implemented (rather than merely intended):
@@ -295,7 +307,9 @@ What is actually implemented (rather than merely intended):
 - Lightbox is navigable with <kbd>←</kbd> / <kbd>→</kbd> / <kbd>Esc</kbd>.
 - Form errors are announced via `role="status"`, invalid fields get `aria-invalid`.
 - Animations respect `prefers-reduced-motion: reduce`.
-- Colour contrast for body text meets WCAG AA; focus rings are visible on all interactive elements.
+- Colour contrast meets WCAG AA — and `scripts/check.js` fails the build if a colour token drops one of ten real foreground/background pairings below 4.5:1. Focus rings are visible on all interactive elements.
+- Labels never shrink below `.75rem`; the smallest informational type on screen is readable on a phone.
+- Enquiry forms carry a visually hidden honeypot (`name="website"`) that automated submissions fill in and humans cannot reach.
 
 Known gap: the header's language toggle label is written in the *target* language ("नेपाली" / "English"), which is conventional for bilingual sites but is not announced as a language change — `<html lang>` does update correctly.
 

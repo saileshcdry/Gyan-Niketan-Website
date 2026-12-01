@@ -223,12 +223,18 @@
     if (!els.length) return;
     if (!('IntersectionObserver' in window) ||
         (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-      forEach(els, function (el) { el.classList.add('is-visible'); });
+      forEach(els, function (el) { el.classList.add('is-visible', 'done'); });
       return;
     }
     var io = new IntersectionObserver(function (entries) {
       forEach(entries, function (e) {
-        if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+        if (!e.isIntersecting) return;
+        var el = e.target;
+        el.classList.add('is-visible');
+        io.unobserve(el);
+        /* once the entrance is over, hand the element back to its
+           (faster) hover transitions */
+        setTimeout(function () { el.classList.add('done'); }, 900);
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     forEach(els, function (el) { io.observe(el); });
@@ -241,6 +247,110 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     btn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
     onScroll();
+  }
+
+  /* Missing photographs degrade into a designed monogram plate with the
+     subject's initials instead of a broken-image icon. */
+  function initialsFrom(text) {
+    var words = String(text || '').replace(/[^\p{L}\s.-]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return 'GN';
+    if (words.length === 1) return words[0].charAt(0).toUpperCase();
+    return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+  }
+
+  function initPhotoFallback() {
+    forEach(document.querySelectorAll('.photo-frame'), function (frame) {
+      var img = frame.querySelector('img');
+      var chip = frame.querySelector('.photo-fallback');
+      var label = (chip && chip.textContent.trim()) || (img && img.alt) || '';
+
+      function mark() {
+        if (frame.classList.contains('is-placeholder')) return;
+        frame.classList.add('is-placeholder');
+        if (!frame.getAttribute('data-initials')) {
+          frame.setAttribute('data-initials', initialsFrom(label));
+        }
+        if (!chip) {
+          chip = document.createElement('span');
+          chip.className = 'photo-fallback';
+          chip.textContent = label || 'Photo coming soon';
+          frame.appendChild(chip);
+        }
+        if (img) img.hidden = true;
+      }
+
+      if (!img) { mark(); return; }
+      if (img.complete && img.naturalWidth === 0) { mark(); return; }
+      img.addEventListener('error', mark, { once: true });
+    });
+  }
+
+  function initScrollProgress() {
+    var bar = document.createElement('div');
+    bar.className = 'scroll-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+
+    var queued = false;
+    function update() {
+      queued = false;
+      var scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      var p = scrollable > 0 ? Math.min(window.scrollY / scrollable, 1) : 0;
+      bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      bar.classList.toggle('is-active', window.scrollY > 24);
+    }
+    window.addEventListener('scroll', function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    }, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  }
+
+  /* Persistent apply/call bar on small screens — the single most useful
+     thing a prospective parent can do from a phone. */
+  function initMobileCTA() {
+    var page = document.body.getAttribute('data-page');
+    if (page === 'admin' || page === 'admissions') return;
+
+    var bar = document.createElement('div');
+    bar.className = 'mobile-cta';
+    bar.innerHTML =
+      '<a class="btn btn-gold" href="admissions.html" data-i18n="cta.apply">' +
+        escapeHtml(t('cta.apply')) + '</a>' +
+      '<a class="btn btn-outline" href="tel:' + escapeHtml(SCHOOL.phoneHref) + '">' +
+        escapeHtml(SCHOOL.phoneDisplay) + '</a>';
+    document.body.appendChild(bar);
+    document.body.classList.add('has-mobile-cta');
+
+    function onScroll() { bar.classList.toggle('is-visible', window.scrollY > 420); }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* Google Maps is loaded on demand: no third-party script or iframe
+     until the visitor asks for it. */
+  function initMapLoader() {
+    document.addEventListener('click', function (e) {
+      if (!e.target || typeof e.target.closest !== 'function') return;
+      var btn = e.target.closest('[data-map-load]');
+      if (!btn) return;
+      var card = btn.closest('.map-card');
+      if (!card) return;
+
+      var large = card.classList.contains('is-large') || btn.hasAttribute('data-map-large');
+      var wrap = document.createElement('div');
+      wrap.className = large ? 'map-embed is-large' : 'map-embed';
+      var iframe = document.createElement('iframe');
+      iframe.title = 'Gyan Niketan location map';
+      iframe.src = 'https://www.google.com/maps?q=Gyan+Niketan+English+Secondary+School+Badan+Nagar+Parsa+Nepal&output=embed';
+      iframe.setAttribute('loading', 'lazy');
+      iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+      iframe.setAttribute('allowfullscreen', '');
+      wrap.appendChild(iframe);
+      card.replaceWith(wrap);
+    });
   }
 
   function initYear() {
@@ -369,29 +479,49 @@
 
   /* One column per class, one row per date — the shape the admin
      panel produces from a CSV/Excel upload. */
+  var MATRIX_CHUNK = 7;   /* class columns per table — fits A4 portrait */
+
   function matrixScheduleHTML(matrix, l) {
     var classes = matrix.classes || [];
     var rows = matrix.rows || [];
     var dateLabel = matrix.dateLabel || t('notice.date');
-    return '' +
-      '<div class="letterhead-schedule-wrap">' +
-        '<table class="letterhead-schedule letterhead-schedule-matrix">' +
-          '<thead><tr>' +
-            '<th class="col-date">' + escapeHtml(dateLabel) + '</th>' +
-            classes.map(function (c) { return '<th>' + escapeHtml(c) + '</th>'; }).join('') +
-          '</tr></thead>' +
-          '<tbody>' +
-            rows.map(function (row) {
-              return '<tr>' +
-                '<td class="col-date">' + escapeHtml(row.date || '') + '</td>' +
-                (row.subjects || []).slice(0, classes.length).map(function (s) {
-                  return '<td>' + escapeHtml(s || '') + '</td>';
-                }).join('') +
-              '</tr>';
-            }).join('') +
-          '</tbody>' +
-        '</table>' +
-      '</div>';
+
+    var chunks = [];
+    for (var i = 0; i < classes.length; i += MATRIX_CHUNK) {
+      chunks.push({ start: i, list: classes.slice(i, i + MATRIX_CHUNK) });
+    }
+    if (!chunks.length) chunks.push({ start: 0, list: [] });
+
+    return chunks.map(function (chunk) {
+      var caption = '';
+      if (chunks.length > 1) {
+        var first = chunk.list[0] || '';
+        var last = chunk.list[chunk.list.length - 1] || '';
+        caption = '<caption>' + escapeHtml(t('notice.classes')) + ' ' +
+          escapeHtml(first) + (last && last !== first ? ' – ' + escapeHtml(last) : '') + '</caption>';
+      }
+      return '' +
+        '<div class="letterhead-schedule-wrap">' +
+          '<table class="letterhead-schedule letterhead-schedule-matrix">' +
+            caption +
+            '<thead><tr>' +
+              '<th class="col-date">' + escapeHtml(dateLabel) + '</th>' +
+              chunk.list.map(function (c) { return '<th>' + escapeHtml(c) + '</th>'; }).join('') +
+            '</tr></thead>' +
+            '<tbody>' +
+              rows.map(function (row) {
+                var subjects = row.subjects || [];
+                return '<tr>' +
+                  '<td class="col-date">' + escapeHtml(row.date || '') + '</td>' +
+                  chunk.list.map(function (_, j) {
+                    return '<td>' + escapeHtml(subjects[chunk.start + j] || '') + '</td>';
+                  }).join('') +
+                '</tr>';
+              }).join('') +
+            '</tbody>' +
+          '</table>' +
+        '</div>';
+    }).join('');
   }
 
   function attachmentHTML(n, l) {
@@ -850,9 +980,32 @@
     }).join('') : emptyState(t('gal.empty'));
   }
 
+  /* Categories with no photos are hidden instead of leading to an
+     empty state, and the remaining ones carry their count. */
+  function refreshGalleryFilters() {
+    var btns = document.querySelectorAll('[data-gallery-filter]');
+    var activeStillValid = false;
+
+    forEach(btns, function (b) {
+      var cat = b.getAttribute('data-gallery-filter');
+      var key = b.getAttribute('data-i18n');
+      var count = allGallery.filter(function (g) {
+        return cat === 'all' || g.cat === cat;
+      }).length;
+
+      b.hidden = count === 0;
+      b.disabled = count === 0;
+      b.textContent = (key ? t(key) : b.textContent.replace(/\s*\(\d+\)$/, '')) + ' (' + count + ')';
+      if (cat === currentGalleryFilter && count > 0) activeStillValid = true;
+    });
+
+    if (!activeStillValid) currentGalleryFilter = 'all';
+  }
+
   function renderGallery() {
     if (!galleryGrid) return;
     var filterBtns = document.querySelectorAll('[data-gallery-filter]');
+    refreshGalleryFilters();
     forEach(filterBtns, function (b) {
       b.addEventListener('click', function () {
         forEach(filterBtns, function (x) { x.classList.remove('is-active'); });
@@ -862,6 +1015,7 @@
       });
     });
     drawGallery();
+    document.addEventListener('languagechange', refreshGalleryFilters);
     document.addEventListener('languagechange', drawGallery);
   }
 
@@ -1017,6 +1171,13 @@
         clearFieldErrors(form);
         showFormStatus(status, '', '');
 
+        /* Honeypot: a visually hidden field that only automated
+           submissions fill in. A real visitor cannot reach it, so this
+           never drops a genuine enquiry — it is only enforced when a
+           form endpoint is configured (mailto: needs no protection). */
+        var honey = form.querySelector('input[name="website"]');
+        if (FORM_ENDPOINT && honey && honey.value) return;
+
         var problem = validateForm(form);
         if (problem) {
           showFormStatus(status, t(problem.key), 'error');
@@ -1088,6 +1249,10 @@
     guard('counters', initCounters);
     guard('reveal', initReveal);
     guard('back-to-top', initToTop);
+    guard('scroll-progress', initScrollProgress);
+    guard('photo-fallback', initPhotoFallback);
+    guard('mobile-cta', initMobileCTA);
+    guard('map-loader', initMapLoader);
     guard('year', initYear);
     guard('forms', initForms);
     guard('delegation', initDelegation);

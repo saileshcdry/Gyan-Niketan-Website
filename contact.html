@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
@@ -28,9 +29,8 @@
 <meta name="twitter:image" content="https://saileshcdry.github.io/Gyan-Niketan-Website/Homepage.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/pages.css">
 </head>
 <body data-page="contact">
 
@@ -43,8 +43,7 @@
 
   <section class="page-hero">
     <div class="container page-hero-inner">
-      <nav class="breadcrumbs"><a href="index.html" data-i18n="page.home">Home</a><span>/</span><span data-i18n="cont.hero.tag">Contact</span></nav>
-      <span class="eyebrow" data-i18n="cont.hero.tag">Contact Us</span>
+      <nav class="breadcrumbs"><a href="index.html" data-i18n="page.home">Home</a><span>/</span><span aria-current="page" data-i18n="cont.hero.tag">Contact</span></nav>
       <h1 data-i18n="cont.hero.title">We Would Love to Hear From You</h1>
       <p data-i18n="cont.hero.sub">Visit, call or send us a message — we usually reply within one working day.</p>
     </div>
@@ -121,15 +120,15 @@
           <div class="form-grid">
             <div class="field">
               <label for="c-name" data-i18n="cont.form.name">Your Name</label>
-              <input id="c-name" name="name" type="text" required>
+              <input id="c-name" name="name" type="text" required maxlength="80" autocomplete="name">
             </div>
             <div class="field">
               <label for="c-phone" data-i18n="cont.form.phone">Phone Number</label>
-              <input id="c-phone" name="phone" type="tel" required>
+              <input id="c-phone" name="phone" type="tel" required maxlength="20" autocomplete="tel" inputmode="tel">
             </div>
             <div class="field">
               <label for="c-email" data-i18n="cont.form.email">Email Address</label>
-              <input id="c-email" name="email" type="email">
+              <input id="c-email" name="email" type="email" maxlength="120" autocomplete="email" inputmode="email">
             </div>
             <div class="field">
               <label for="c-grade" data-i18n="cont.form.grade">Grade Interested In</label>
@@ -143,8 +142,12 @@
             </div>
             <div class="field span-2">
               <label for="c-msg" data-i18n="cont.form.message">Your Message</label>
-              <textarea id="c-msg" name="message" required></textarea>
+              <textarea id="c-msg" name="message" required maxlength="1500" rows="5"></textarea>
             </div>
+          </div>
+          <div class="hp-field" aria-hidden="true">
+            <label for="c-website">Website</label>
+            <input id="c-website" name="website" type="text" tabindex="-1" autocomplete="off">
           </div>
           <button type="submit" class="btn btn-gold" style="margin-top:20px;" data-i18n="cont.form.submit">Send Message</button>
           <p class="form-status" role="status" aria-live="polite" hidden></p>
@@ -159,8 +162,11 @@
       <div class="section-head section-head-center">
         <h2 data-i18n="cont.map.title">Find Us on the Map</h2>
       </div>
-      <div class="map-embed" style="aspect-ratio: 16/9;">
-        <iframe title="Gyan Niketan location" src="https://www.google.com/maps?q=Parsa-32,Badan+Nagar,Nepal&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="map-card is-large">
+        <span class="map-pin" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span>
+        <p class="map-label" data-i18n="footer.address">Badan Nagar, Parsa-32, Madhesh Province, Nepal</p>
+        <button type="button" data-map-load data-map-large data-i18n="footer.mapload">Load interactive map</button>
+        <p class="map-note" data-i18n="cont.map.note">The map loads from Google only when you ask for it.</p>
       </div>
     </div>
   </section>

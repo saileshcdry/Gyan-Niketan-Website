@@ -317,6 +317,68 @@ function checkContactConsistency() {
 }
 
 /* ------------------------------------------------------------------ */
+/* 4b · Colour contrast guard                                          */
+/*    Every pair below is a real pairing in the stylesheet. Editing a   */
+/*    token that drops one of them below AA now fails the build.        */
+/* ------------------------------------------------------------------ */
+
+function hexToRgb(hex) {
+  const h = hex.replace('#', '');
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
+}
+
+function relLuminance(hex) {
+  const [r, g, b] = hexToRgb(hex).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(a, b) {
+  const la = relLuminance(a);
+  const lb = relLuminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+const CONTRAST_PAIRS = [
+  ['gold-800', 'white', 'body link hover'],
+  ['navy', 'gold', 'active nav item'],
+  ['gold-200', 'navy', 'hero tertiary link hover'],
+  ['info-ink', 'info-bg', 'info pill'],
+  ['ok-ink', 'ok-bg', 'success pill'],
+  ['warn-ink', 'warn-bg', 'warning pill'],
+  ['purple-ink', 'purple-bg', 'category pill'],
+  ['white', 'navy', 'body copy on navy'],
+  ['gray-500', 'white', 'muted caption on white'],
+  ['gold-800', 'off-white', 'section kicker on the alt background'],
+];
+
+function checkContrast() {
+  const css = read('css/style.css');
+  const rootStart = css.indexOf(':root');
+  const root = css.slice(rootStart, css.indexOf('}', rootStart));
+  const tokens = {};
+  for (const m of root.matchAll(/--([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,8})/g)) {
+    tokens[m[1]] = m[2];
+  }
+
+  let checked = 0;
+  for (const [fgName, bgName, label] of CONTRAST_PAIRS) {
+    const fg = tokens[fgName];
+    const bg = tokens[bgName];
+    if (!fg || !bg) {
+      err(`css/style.css: token --${!fg ? fgName : bgName} is missing, so ${label} contrast cannot be verified`);
+      continue;
+    }
+    const ratio = contrastRatio(fg, bg);
+    if (ratio < 4.5) {
+      err(`css/style.css: ${label} (${fg} on ${bg}) is ${ratio.toFixed(2)}:1, below the 4.5:1 floor`);
+    }
+    checked += 1;
+  }
+  pass(`contrast: ${checked} colour pairs clear WCAG AA`);
+}
+
+/* ------------------------------------------------------------------ */
 /* 5 · Regression guards for bugs that already happened once           */
 /* ------------------------------------------------------------------ */
 
@@ -360,6 +422,34 @@ function checkRegressions() {
     }
   }
 
+  /* Third-party embeds load only after a click. An eager <iframe> to
+     Google would leak every visitor's IP before they asked for a map. */
+  for (const page of fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
+    const html = read(page);
+    if (/<iframe[^>]+google\.com\/maps/i.test(html)) {
+      err(`${page}: embeds Google Maps directly — use the click-to-load .map-card instead`);
+    }
+    if (html.includes('name="website"') && !html.includes('hp-field')) {
+      err(`${page}: honeypot input is not wrapped in .hp-field`);
+    }
+  }
+
+  /* Motion must degrade for people who ask it to. */
+  const css = read('css/style.css');
+  if (!/prefers-reduced-motion/.test(css)) {
+    err('css/style.css: no prefers-reduced-motion block — the motion layer would ignore the setting');
+  }
+  /* A var() with no matching token silently renders as nothing. */
+  const tokensUsed = new Set(Array.from(css.matchAll(/var\(--([a-z0-9-]+)/g)).map((m) => m[1]));
+  const tokensDeclared = new Set(Array.from(css.matchAll(/--([a-z0-9-]+)\s*:/g)).map((m) => m[1]));
+  for (const token of tokensUsed) {
+    if (!tokensDeclared.has(token)) err(`css/style.css: var(--${token}) is used but never defined`);
+  }
+
+  for (const cls of ['.scroll-progress', '.mobile-cta', '.map-card', '.hp-field', '.photo-frame.is-placeholder']) {
+    if (!css.includes(cls)) err(`css/style.css: ${cls} is referenced by the markup but never styled`);
+  }
+
   /* Tokens belong in session storage, not localStorage. */
   if (/localStorage\.setItem\(\s*TOKEN_KEY/.test(adminJs)) {
     err('js/admin.js: the access token is being written to localStorage');
@@ -390,6 +480,7 @@ checkI18n();
 checkReferences();
 checkPages();
 checkContactConsistency();
+checkContrast();
 checkRegressions();
 
 const line = '─'.repeat(64);

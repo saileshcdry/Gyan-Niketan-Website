@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
@@ -31,7 +32,7 @@
       imagesrcset="Homepage-800.webp 800w, Homepage-1280.webp 1280w" imagesizes="100vw">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 
 <script type="application/ld+json">
@@ -85,11 +86,11 @@
       <span class="hero-badge" data-i18n="hero.badge">Admissions Open • Nursery – Class 10</span>
       <h1 class="hero-title" data-i18n="hero.title">Shaping Confident Learners for a Brighter Nepal</h1>
       <p class="hero-sub" data-i18n="hero.sub">English-medium education rooted in discipline, curiosity and community — in the heart of Badan Nagar, Parsa-32.</p>
-      <div class="hero-actions">
+      <div class="hero-actions hero-actions-main">
         <a href="admissions.html" class="btn btn-gold btn-lg" data-i18n="cta.apply">Apply for Admission</a>
         <a href="gallery.html" class="btn btn-ghost btn-lg" data-i18n="cta.tour">Virtual Tour / Gallery</a>
-        <a href="contact.html" class="btn btn-ghost btn-lg" data-i18n="cta.contact">Contact Us</a>
       </div>
+      <p class="hero-alt"><a href="contact.html" data-i18n="cta.contact">Contact Us</a></p>
       <ul class="hero-points">
         <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="hero.p1">NEB-aligned curriculum</span></li>
         <li><svg class="ic"><use href="#i-check"/></svg><span data-i18n="hero.p2">Experienced, caring teachers</span></li>
@@ -124,8 +125,8 @@
   <section class="section welcome">
     <div class="container welcome-grid">
       <div class="welcome-media reveal">
-        <div class="photo-frame">
-          <span class="photo-fallback">Principal</span>
+        <div class="photo-frame is-placeholder" data-initials="BS" style="aspect-ratio: 4/5;">
+          <span class="photo-fallback" data-i18n="principal.photo">Principal</span>
         </div>
         <div class="welcome-card">
           <strong>Mrs. Bimala Singh</strong>
