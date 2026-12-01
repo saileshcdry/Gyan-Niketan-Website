@@ -289,12 +289,14 @@ An array of gallery items:
 
 ## Design system & motion
 
-There is no framework, so the design is a small, deliberate set of tokens and components in `css/style.css`:
+No framework, so the design lives in one place: `css/style.css`. The rules are deliberately few.
 
-- **Tokens** — navy/gold brand ramp (`--navy`, `--gold`, `--gold-600`, `--gold-800`, `--gold-100`, `--gold-50`), semantic inks for the category pills (`--info-ink`, `--ok-ink`, `--warn-ink`, `--purple-ink`), motion curve and duration tokens (`--ease-out`, `--ease-spring`, `--dur-fast`, `--dur`, `--dur-slow`) and type stacks including `--font-np` for Devanagari.
-- **Motion** — one titled block (`30c. MOTION SYSTEM`) holds every keyframe and behaviour, and one `prefers-reduced-motion` block at its end switches all of it off. Adding animation anywhere else is a bug, not a feature.
-- **Reveal** — `.reveal` elements fade and rise as they enter the viewport; `.done` is added ~900 ms later so card hovers return to their faster duration instead of inheriting the entrance transition.
-- **Contrast is enforced** — `scripts/check.js` parses the `:root` tokens and asserts WCAG AA for the real pairings (link hover, active nav, pills, hero link, muted captions). Change a token carelessly and CI tells you.
+- **Three colours.** Ink (`--ink`, near-black navy) for type and dark bands, brand **gold** (`--gold`, `--gold-600`, `--gold-800`) for primary actions and brand marks, and one functional accent — deep **jade** (`--jade`) for links and quiet emphasis. Neutrals (`--white`, `--paper-2`, `--line`, the `--gray-*` ramp) are surfaces, not colours. Gold and jade never compete for the same job.
+- **Type.** `Manrope` (500–800) for headings with tight tracking, `Inter` for body, `Noto Sans Devanagari` (`--font-np`) automatically applied when the site is in Nepali. Headlines scale with `clamp()`, so there is no separate mobile type scale to maintain.
+- **Geometry.** Hairline borders (`--line`) instead of grey blocks, one soft shadow scale (`--shadow-sm/md/lg`), three radii (`--radius-sm/base/lg`) and pill buttons.
+- **Motion.** One titled block (`30c. MOTION SYSTEM`) holds every keyframe and behaviour, and one `prefers-reduced-motion` block at its end switches all of it off. Adding animation anywhere else is a bug, not a feature.
+- **Reveal.** `.reveal` elements fade and rise as they enter the viewport; `.done` is added ~900 ms later so card hovers return to their faster duration instead of inheriting the entrance transition.
+- **Contrast is enforced.** `scripts/check.js` parses the `:root` tokens and asserts WCAG AA for fourteen real pairings (jade links on both surfaces, ink on gold, eyebrows, muted copy on ink). Change a token carelessly and CI tells you.
 
 ## Accessibility
 
