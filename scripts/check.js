@@ -433,7 +433,19 @@ function checkIdentity() {
     }
   }
 
-  pass('identity layer intact (lockup, lotus mark, photographs)');
+  /* the school's own account of its classrooms — do not let a rewrite
+     quietly soften these into generic "modern facilities" language */
+  for (const key of ['room.w1.t', 'room.s1.t', 'room.f1.t']) {
+    if (!index.includes(`data-i18n="${key}"`)) {
+      err(`index.html: the classroom detail ${key} has been dropped`);
+    }
+  }
+  if (!css.includes('.spec-grid')) err('css/style.css: the .spec-grid layout is missing');
+  if (!read('academics.html').includes('data-i18n="room.lab.t"')) {
+    err('academics.html: the lab and library detail has been dropped from the facilities list');
+  }
+
+  pass('identity layer intact (lockup, lotus mark, photographs, classroom facts)');
 }
 
 /* ------------------------------------------------------------------ */

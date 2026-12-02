@@ -14,6 +14,7 @@ A fast, dependency-free static site — plain HTML, CSS, and vanilla JavaScript.
 - **Self-contained layout** — header and footer are injected from `js/layout.js` on every page, so they are identical everywhere and the phone number/email live in one `CONTACT` object.
 - **English text in the HTML** — every `data-i18n` element also carries its English text, so pages are readable without JavaScript and stay indexable.
 - **Dynamic notices** — loaded from `data/notices.json`, searchable and filterable (Exam / Holiday / Event / General).
+- **Classrooms described as they are** — whiteboards in every room, interactive smart boards in the senior classes, a ceiling fan in every classroom. The claims live in one spec list on the homepage and in the facilities list on *Academics*, and `scripts/check.js` fails the build if they disappear.
 - **Printable notice letterhead** — clicking a notice opens a formal letterhead with a Print button and automatic paper size (A5 for short notices, A4 for longer ones).
 - **Exam routines from a spreadsheet** — the admin panel parses an uploaded **CSV** into a class-by-date matrix and stores it on the notice; the letterhead renders it as a table, split into chunks of seven class columns so it stays legible on a phone and fits A4. Legacy row-based schedules (`[{date, time, subject, grade}]`) are still supported.
 - **Motion with a brake** — a hand-written CSS/JS motion layer: a staggered hero entrance, a slow push-in on the hero photograph, scroll-reveal with stagger, a gold scroll-progress hairline, and hover states that lift and glide. Everything is switched off under `prefers-reduced-motion: reduce`.
@@ -322,7 +323,7 @@ No framework, so the design lives in one place: `css/style.css`. Every colour, t
 - **Nepal layer** (section `30d`). The Devanagari lockup *ज्ञान निकेतन माध्यमिक विद्यालय* with the lotus mark above the homepage headline; the school's Nepali name and Bikram Sambat founding year in the footer; Devanagari digits in the counters whenever Nepali is selected.
 - **Motion.** One titled block (`30c. MOTION SYSTEM`) holds every keyframe: the staggered hero cascade, the slow push-in on the hero photograph, scroll reveals, the sheen on the primary button, the pulse on the admissions badge. One `prefers-reduced-motion` block switches all of it off.
 - **Contrast is enforced.** `scripts/check.js` asserts WCAG AA for eighteen real pairings across the palette — oxblood and ink on both paper surfaces, white on oxblood, ink on gold, gold on ink, the muted caption grey, and the four category pills. Change a token and CI tells you which pair you broke.
-- **Identity is guarded.** A second CI check fails if the Devanagari lockup, the lotus mark, the footer's Nepali name, or any of the five photographs (and their responsive variants) disappear — or if a photograph is ever given empty `alt` text or no `width`/`height`.
+- **Identity is guarded.** A second CI check fails if the Devanagari lockup, the lotus mark, the footer's Nepali name, the classroom spec list, or any of the five photographs (and their responsive variants) disappear — or if a photograph is ever given empty `alt` text or no `width`/`height`.
 
 ## Accessibility
 

@@ -2262,6 +2262,9 @@ p  { margin: 0 0 1em; }
 .card-grid > .reveal:nth-child(4), .feature-grid > .reveal:nth-child(4) { --reveal-delay: 210ms; }
 .card-grid > .reveal:nth-child(5), .feature-grid > .reveal:nth-child(5) { --reveal-delay: 280ms; }
 .card-grid > .reveal:nth-child(6), .feature-grid > .reveal:nth-child(6) { --reveal-delay: 350ms; }
+.campus-grid > .reveal:nth-child(2), .spec-grid > .reveal:nth-child(2) { --reveal-delay: 90ms; }
+.campus-grid > .reveal:nth-child(3), .spec-grid > .reveal:nth-child(3) { --reveal-delay: 180ms; }
+.spec-grid > .reveal:nth-child(4) { --reveal-delay: 270ms; }
 
 /* ---------- header ---------- */
 .site-header { transition: box-shadow var(--dur) ease, background var(--dur) ease; }
@@ -2641,6 +2644,60 @@ p  { margin: 0 0 1em; }
   }
   /* one plate sits lower, so the row never reads as a grid of cards */
   .campus-item:nth-child(2) { margin-top: clamp(18px, 2.6vw, 44px); }
+}
+
+/* =========================================================
+   30f. CLASSROOM SPEC
+   Three facts, set like a spec sheet: a rule, a numeral, a claim.
+   No icons, no cards — the type does the work.
+   ========================================================= */
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.spec {
+  padding: 1.5rem 0 1.9rem;
+  border-top: 2px solid var(--ink);
+}
+.spec + .spec { border-top-width: 1px; border-top-color: var(--line); }
+.spec-num {
+  display: block;
+  font-family: var(--font-head);
+  font-size: .95rem;
+  font-weight: 500;
+  letter-spacing: .1em;
+  color: var(--gold-800);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: .9rem;
+}
+.spec h3 {
+  font-size: clamp(1.15rem, 1.8vw, 1.35rem);
+  line-height: 1.25;
+  margin: 0 0 .55rem;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.spec p {
+  margin: 0;
+  font-size: .95rem;
+  line-height: 1.65;
+  color: var(--gray-700);
+  max-width: 42ch;
+}
+
+@media (min-width: 760px) {
+  .spec-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    column-gap: clamp(22px, 3vw, 46px);
+  }
+  /* every column keeps its own rule, so the row reads as a table */
+  .spec + .spec {
+    border-top-width: 2px;
+    border-top-color: var(--ink);
+  }
+  .spec { padding-top: 1.35rem; }
 }
 
 /* =========================================================
