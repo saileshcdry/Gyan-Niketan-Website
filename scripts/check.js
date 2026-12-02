@@ -340,18 +340,20 @@ function contrastRatio(a, b) {
 }
 
 const CONTRAST_PAIRS = [
-  ['crimson', 'cream', 'body and prose links'],
-  ['crimson', 'paper-2', 'links on the alternating surface'],
   ['ink', 'cream', 'headings and body copy'],
+  ['text', 'paper-2', 'body copy on the alternating surface'],
+  ['maroon', 'cream', 'prose links'],
+  ['maroon', 'paper-2', 'links on the alternating surface'],
+  ['white', 'maroon', 'primary button label'],
+  ['ink', 'gold', 'gold button label'],
   ['gold-800', 'cream', 'eyebrow and breadcrumb leaf'],
   ['gold-800', 'paper-2', 'eyebrow on the alternating surface'],
   ['gray-500', 'cream', 'muted caption'],
   ['gray-700', 'paper-2', 'secondary copy on the alternating surface'],
   ['white', 'ink', 'footer and stats band copy'],
-  ['white', 'navy-600', 'copy on the crest-blue band'],
   ['gold', 'ink', 'footer icons and stat suffixes'],
-  ['ink', 'gold', 'primary button label'],
-  ['green', 'cream', 'laurel accent text'],
+  ['white', 'maroon-700', 'footer headline'],
+  ['green', 'cream', 'result and laurel accent text'],
   ['info-ink', 'info-bg', 'info pill'],
   ['ok-ink', 'ok-bg', 'success pill'],
   ['warn-ink', 'warn-bg', 'warning pill'],
@@ -395,20 +397,55 @@ function checkIdentity() {
   const css = read('css/style.css');
   const index = read('index.html');
 
-  for (const symbol of ['i-lotus', 'i-laurel', 'i-flag-np']) {
+  for (const symbol of ['i-lotus', 'i-flag-np', 'i-pin']) {
     if (!layoutJs.includes(`id="${symbol}"`)) err(`js/layout.js: icon symbol ${symbol} is missing`);
   }
-  if (!/footer-ridge/.test(layoutJs)) err('js/layout.js: the Himalaya ridge is no longer rendered above the footer');
-  for (const cls of ['.footer-ridge', '.footer-crest-line', '.hero-motif', '.hero-kicker', '.hero-place']) {
+  for (const cls of ['.hero-kicker', '.hero-place', '.hero-figure', '.campus-grid']) {
     if (!css.includes(cls)) err(`css/style.css: ${cls} is missing from the identity layer`);
   }
   if (!/hero-kicker/.test(index) || !/[\u0900-\u097F]/.test(index)) {
     err('index.html: the Devanagari lockup above the headline is gone');
   }
-  if (!/footer-np/.test(read('js/layout.js'))) {
+  if (!/footer-np/.test(layoutJs)) {
     err('js/layout.js: the Devanagari school name is no longer in the footer');
   }
-  pass('identity layer intact (lotus, ridge, crest strip, Devanagari lockup)');
+
+  /* the site is photography-led now: these must stay on disk */
+  for (const photo of ['school', 'school-detail', 'school-portrait', 'dance', 'batch']) {
+    if (!exists(`assets/photos/${photo}.jpg`)) err(`assets/photos/${photo}.jpg is missing`);
+    for (const width of [640]) {
+      for (const ext of ['webp', 'avif']) {
+        if (!exists(`assets/photos/${photo}-${width}.${ext}`)) {
+          err(`assets/photos/${photo}-${width}.${ext} is missing, so the responsive set is incomplete`);
+        }
+      }
+    }
+  }
+
+  /* every photograph needs real alt text — they carry the page */
+  for (const page of fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
+    const html = read(page);
+    for (const m of html.matchAll(/<img\b[^>]*src="(assets\/photos\/[^"]+)"[^>]*>/g)) {
+      if (!/alt="[^"]+"/.test(m[0])) err(`${page}: ${m[1]} has empty alt text`);
+      if (!/width="\d+"/.test(m[0]) || !/height="\d+"/.test(m[0])) {
+        err(`${page}: ${m[1]} is missing width/height, so it will shift the layout`);
+      }
+    }
+  }
+
+  /* the school's own account of its classrooms — do not let a rewrite
+     quietly soften these into generic "modern facilities" language */
+  for (const key of ['room.w1.t', 'room.s1.t', 'room.f1.t']) {
+    if (!index.includes(`data-i18n="${key}"`)) {
+      err(`index.html: the classroom detail ${key} has been dropped`);
+    }
+  }
+  if (!css.includes('.spec-grid')) err('css/style.css: the .spec-grid layout is missing');
+  if (!read('academics.html').includes('data-i18n="room.lab.t"')) {
+    err('academics.html: the lab and library detail has been dropped from the facilities list');
+  }
+
+  pass('identity layer intact (lockup, lotus mark, photographs, classroom facts)');
 }
 
 /* ------------------------------------------------------------------ */
