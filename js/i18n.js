@@ -29,7 +29,7 @@ const TRANSLATIONS = {
     'top.address': 'Badan Nagar, Parsa-32, Nepal',
 
     /* home — hero */
-    'hero.since': 'Teaching since',
+    'hero.place': 'Badan Nagar · Parsa-32',
     'hero.badge': 'Admissions Open • Nursery – Class 10',
     'hero.title': 'Shaping Confident Learners for a Brighter Nepal',
     'hero.sub': 'English-medium education rooted in discipline, curiosity and community — in the heart of Badan Nagar, Parsa-32.',
@@ -309,6 +309,7 @@ const TRANSLATIONS = {
     'footer.quicklinks': 'Quick Links',
     'footer.contact': 'Contact',
     'footer.address': 'Badan Nagar, Parsa-32, Madhesh Province, Nepal',
+    'footer.estd': 'ESTD 2055 BS',
     'footer.mapload': 'Load interactive map',
     'footer.largemap': 'View larger map',
     'footer.hours': 'Sun–Fri: 7:00 AM – 4:00 PM',
@@ -337,7 +338,7 @@ const TRANSLATIONS = {
     'cta.contact': 'सम्पर्क गर्नुहोस्',
     'top.address': 'बदन नगर, पर्सा-३२, नेपाल',
 
-    'hero.since': 'शिक्षण सुरु',
+    'hero.place': 'बदन नगर · पर्सा-३२',
     'hero.badge': 'भर्ना खुला • नर्सरी – कक्षा १०',
     'hero.title': 'उज्ज्वल नेपालका लागि आत्मविश्वासी विद्यार्थी निर्माण',
     'hero.sub': 'बदन नगर, पर्सा-३२ को हृदयमा अनुशासन, जिज्ञासा र समुदायमा आधारित अङ्ग्रेजी माध्यम शिक्षा।',
@@ -602,6 +603,7 @@ const TRANSLATIONS = {
     'footer.quicklinks': 'द्रुत लिङ्कहरू',
     'footer.contact': 'सम्पर्क',
     'footer.address': 'बदन नगर, पर्सा-३२, मधेश प्रदेश, नेपाल',
+    'footer.estd': 'स्थापना वि.सं. २०५५',
     'footer.mapload': 'नक्सा हेर्नुहोस्',
     'footer.largemap': 'ठूलो नक्सा हेर्नुहोस्',
     'footer.hours': 'आइत–शुक्र: बिहान ७:०० – साँझ ४:००',

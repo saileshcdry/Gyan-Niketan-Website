@@ -289,14 +289,14 @@ An array of gallery items:
 
 ## Design system & motion
 
-No framework, so the design lives in one place: `css/style.css`. The rules are deliberately few.
+No framework, so the design lives in one place: `css/style.css`. The palette is taken from the school crest itself — the royal-blue star, the red lotus with its flame, the green laurel and the gold ribbon.
 
-- **Three colours.** Ink (`--ink`, near-black navy) for type and dark bands, brand **gold** (`--gold`, `--gold-600`, `--gold-800`) for primary actions and brand marks, and one functional accent — deep **jade** (`--jade`) for links and quiet emphasis. Neutrals (`--white`, `--paper-2`, `--line`, the `--gray-*` ramp) are surfaces, not colours. Gold and jade never compete for the same job.
-- **Type.** `Manrope` (500–800) for headings with tight tracking, `Inter` for body, `Noto Sans Devanagari` (`--font-np`) automatically applied when the site is in Nepali. Headlines scale with `clamp()`, so there is no separate mobile type scale to maintain.
-- **Geometry.** Hairline borders (`--line`) instead of grey blocks, one soft shadow scale (`--shadow-sm/md/lg`), three radii (`--radius-sm/base/lg`) and pill buttons.
-- **Motion.** One titled block (`30c. MOTION SYSTEM`) holds every keyframe and behaviour, and one `prefers-reduced-motion` block at its end switches all of it off. Adding animation anywhere else is a bug, not a feature.
-- **Reveal.** `.reveal` elements fade and rise as they enter the viewport; `.done` is added ~900 ms later so card hovers return to their faster duration instead of inheriting the entrance transition.
-- **Contrast is enforced.** `scripts/check.js` parses the `:root` tokens and asserts WCAG AA for fourteen real pairings (jade links on both surfaces, ink on gold, eyebrows, muted copy on ink). Change a token carelessly and CI tells you.
+- **Four colours, one job each.** Crest **blue** (`--navy`, `--navy-600`) for structure and dark bands, lotus **red** (`--crimson`) for links and emphasis, laurel **green** (`--green`) for accents, ribbon **gold** (`--gold`) for primary actions and brand marks — all over an **ink** text colour on warm **cream** paper (`--cream`, `--paper-2`) with warm hairlines (`--line`) instead of grey.
+- **Type.** `Manrope` (500–800) for headings with tight tracking, `Inter` for body, `Noto Sans Devanagari` (`--font-np`) applied automatically in Nepali. Fluid `clamp()` scale, so there is no separate mobile ramp.
+- **Nepal layer** (section `30d`). The Devanagari lockup *ज्ञान निकेतन माध्यमिक विद्यालय* above the homepage headline, a lotus watermark drawn from the crest, a three-range **Himalaya ridge** above every footer that drifts on scroll, a four-colour crest strip opening the footer, and the Bikram Sambat founding year.
+- **Nepali numerals.** In Nepali the counters render in Devanagari digits and re-render when the language is switched.
+- **Motion.** One titled block (`30c. MOTION SYSTEM`) holds every keyframe; one `prefers-reduced-motion` block switches all of it off, including the ridge drift and parallax.
+- **Contrast is enforced.** `scripts/check.js` asserts WCAG AA for sixteen real pairings across the new palette — crimson links on both surfaces, ink on gold, copy on the crest-blue band, eyebrow gold, muted captions.
 
 ## Accessibility
 

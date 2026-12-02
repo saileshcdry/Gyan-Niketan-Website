@@ -184,6 +184,16 @@
     onScroll();
   }
 
+  /* Nepali writes its numerals in Devanagari. When the site is in Nepali
+     the counters, the notice counts and the mobile bar read correctly. */
+  var NP_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+
+  function localDigits(value) {
+    var str = String(value);
+    if (!(window.GN_I18N && window.GN_I18N.getLang() === 'np')) return str;
+    return str.replace(/[0-9]/g, function (d) { return NP_DIGITS[Number(d)]; });
+  }
+
   function initCounters() {
     var nums = document.querySelectorAll('[data-count]');
     if (!nums.length) return;
@@ -192,13 +202,18 @@
 
     function finalValue(el) { return parseInt(el.getAttribute('data-count'), 10) || 0; }
 
+    /* switching language after the numbers have landed must re-render them */
+    document.addEventListener('languagechange', function () {
+      forEach(nums, function (el) { el.textContent = localDigits(finalValue(el)); });
+    });
+
     function animate(el) {
       var target = finalValue(el);
-      if (reduced) { el.textContent = target; return; }
+      if (reduced) { el.textContent = localDigits(target); return; }
       var start = performance.now();
       function step(now) {
         var p = Math.min((now - start) / 1400, 1);
-        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+        el.textContent = localDigits(Math.round(target * (1 - Math.pow(1 - p, 3))));
         if (p < 1) requestAnimationFrame(step);
       }
       requestAnimationFrame(step);
@@ -283,6 +298,32 @@
       if (img.complete && img.naturalWidth === 0) { mark(); return; }
       img.addEventListener('error', mark, { once: true });
     });
+  }
+
+  /* The near Himalaya range drifts slightly against the scroll, which
+     gives the footer a sense of depth without moving any content. */
+  function initRidgeParallax() {
+    var svg = document.querySelector('.footer-ridge svg');
+    if (!svg) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var queued = false;
+    function update() {
+      queued = false;
+      var box = svg.getBoundingClientRect();
+      var vh = window.innerHeight || 0;
+      if (!box.height || box.top > vh || box.bottom < 0) return;
+      var progress = (vh - box.top) / (vh + box.height);
+      var shift = (Math.min(Math.max(progress, 0), 1) - 0.5) * 26;
+      svg.style.setProperty('--ridge-shift', shift.toFixed(1) + 'px');
+    }
+    window.addEventListener('scroll', function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    }, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
   }
 
   function initScrollProgress() {
@@ -1250,6 +1291,7 @@
     guard('reveal', initReveal);
     guard('back-to-top', initToTop);
     guard('scroll-progress', initScrollProgress);
+    guard('ridge-parallax', initRidgeParallax);
     guard('photo-fallback', initPhotoFallback);
     guard('mobile-cta', initMobileCTA);
     guard('map-loader', initMapLoader);
