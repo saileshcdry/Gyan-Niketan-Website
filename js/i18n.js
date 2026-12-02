@@ -30,6 +30,12 @@ const TRANSLATIONS = {
 
     /* home — hero */
     'hero.place': 'Badan Nagar · Parsa-32',
+    'campus.tag': 'School Life',
+    'campus.title': 'The School, in Its Own Pictures',
+    'campus.sub': 'No stock photography — these are photographs of Gyan Niketan: the building on an ordinary school morning, the SEE batch of 2082, and our dancers at the inter-school championship.',
+    'campus.c1': 'Dance champions, 2082',
+    'campus.c2': 'The SEE batch of 2082',
+    'campus.c3': 'Morning assembly',
     'hero.badge': 'Admissions Open • Nursery – Class 10',
     'hero.title': 'Shaping Confident Learners for a Brighter Nepal',
     'hero.sub': 'English-medium education rooted in discipline, curiosity and community — in the heart of Badan Nagar, Parsa-32.',
@@ -339,6 +345,12 @@ const TRANSLATIONS = {
     'top.address': 'बदन नगर, पर्सा-३२, नेपाल',
 
     'hero.place': 'बदन नगर · पर्सा-३२',
+    'campus.tag': 'विद्यालय जीवन',
+    'campus.title': 'विद्यालय, आफ्नै तस्बिरहरूमा',
+    'campus.sub': 'कुनै बाह्य तस्बिर होइन — यी ज्ञान निकेतनकै तस्बिरहरू हुन्: विद्यालयको भवन, एसईई समूह २०८२ र अन्तरविद्यालय नृत्य प्रतियोगितामा हाम्रा विद्यार्थीहरू।',
+    'campus.c1': 'नृत्य विजेता, २०८२',
+    'campus.c2': 'एसईई समूह २०८२',
+    'campus.c3': 'बिहानको भेला',
     'hero.badge': 'भर्ना खुला • नर्सरी – कक्षा १०',
     'hero.title': 'उज्ज्वल नेपालका लागि आत्मविश्वासी विद्यार्थी निर्माण',
     'hero.sub': 'बदन नगर, पर्सा-३२ को हृदयमा अनुशासन, जिज्ञासा र समुदायमा आधारित अङ्ग्रेजी माध्यम शिक्षा।',

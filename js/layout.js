@@ -50,16 +50,6 @@
     +   '<path d="M32 13.5c2.6 3.2 2.6 6.6 0 9.8-2.6-3.2-2.6-6.6 0-9.8z"/>'
     +   '<path d="M18 50c4.6 2.8 9.4 4.2 14 4.2S41.4 52.8 46 50"/>'
     + '</symbol>'
-    + '<symbol id="i-laurel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-    +   '<path d="M5 20c0-6.6 3.4-12 9-15"/>'
-    +   '<path d="M8.2 15.6c-1.8.3-3-.2-3.9-1.3 1.5-.7 2.9-.5 3.9.5"/>'
-    +   '<path d="M10.4 12.2c-1.8.3-3-.2-3.9-1.3 1.5-.7 2.9-.5 3.9.5"/>'
-    +   '<path d="M13 9c-1.8.3-3-.2-3.9-1.3 1.5-.7 2.9-.5 3.9.5"/>'
-    +   '<path d="M8.6 15.4c.6-1.8.3-3-.6-4.1-.8 1.4-.7 2.9.2 4"/>'
-    +   '<path d="M11.2 12c.6-1.8.3-3-.6-4.1-.8 1.4-.7 2.9.2 4"/>'
-    +   '<path d="M13.8 9.2c.6-1.8.3-3-.6-4.1-.8 1.4-.7 2.9.2 4"/>'
-    + '</symbol>'
-
     + '<symbol id="i-chev-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></symbol>'
     + '<symbol id="i-chev-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>'
     + '<symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>'
@@ -194,25 +184,8 @@
   /* ---------------------------------------------------------
      5. FOOTER HTML
      --------------------------------------------------------- */
-  /* Himalaya ridge: three ranges, drawn once, reused everywhere.
-     It sits on the paper tone and merges into the footer colour. */
-  function ridgeHTML() {
-    return ''
-      + '<div class="footer-ridge" aria-hidden="true">'
-      +   '<svg viewBox="0 0 1440 140" preserveAspectRatio="none" focusable="false">'
-      +     '<path class="ridge-far" d="M0 96 L110 58 L214 92 L320 46 L430 88 L540 52 L648 90 '
-      +       'L760 40 L868 84 L980 54 L1090 92 L1200 60 L1310 94 L1440 70 L1440 140 L0 140 Z"/>'
-      +     '<path class="ridge-mid" d="M0 120 L96 92 L196 118 L300 84 L410 116 L520 88 L630 120 '
-      +       'L742 80 L850 112 L960 90 L1070 120 L1180 96 L1290 122 L1400 100 L1440 108 L1440 140 L0 140 Z"/>'
-      +     '<path class="ridge-near" d="M0 140 L0 128 L120 112 L250 136 L380 114 L510 138 L640 116 '
-      +       'L770 140 L900 118 L1030 140 L1160 120 L1290 140 L1440 124 L1440 140 Z"/>'
-      +   '</svg>'
-      + '</div>';
-  }
-
   function footerHTML() {
-    return ridgeHTML()
-      + '<div class="footer-crest-line" aria-hidden="true"></div>'
+    return ''
       + '<div class="container footer-grid">'
 
       +   '<div class="footer-col">'

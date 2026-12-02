@@ -16,7 +16,7 @@ A fast, dependency-free static site — plain HTML, CSS, and vanilla JavaScript.
 - **Dynamic notices** — loaded from `data/notices.json`, searchable and filterable (Exam / Holiday / Event / General).
 - **Printable notice letterhead** — clicking a notice opens a formal letterhead with a Print button and automatic paper size (A5 for short notices, A4 for longer ones).
 - **Exam routines from a spreadsheet** — the admin panel parses an uploaded **CSV** into a class-by-date matrix and stores it on the notice; the letterhead renders it as a table, split into chunks of seven class columns so it stays legible on a phone and fits A4. Legacy row-based schedules (`[{date, time, subject, grade}]`) are still supported.
-- **Motion with a brake** — a hand-written CSS/JS motion layer: hero entrance cascade, slow ken-burns on the hero photo, scroll-reveal with stagger, a gold scroll-progress hairline, and hover states that lift and glide. Everything is switched off under `prefers-reduced-motion: reduce`.
+- **Motion with a brake** — a hand-written CSS/JS motion layer: a staggered hero entrance, a slow push-in on the hero photograph, scroll-reveal with stagger, a gold scroll-progress hairline, and hover states that lift and glide. Everything is switched off under `prefers-reduced-motion: reduce`.
 - **Mobile action bar** — on phones, a sticky *Apply for admission* / *Call the office* bar appears once the visitor scrolls past the hero.
 - **Privacy-first map** — Google Maps is loaded only when a visitor presses *Load interactive map*; no third-party iframe or script runs before that.
 - **No broken images** — a missing photo degrades into a designed monogram plate with the subject's initials, never a browser error icon.
@@ -25,6 +25,32 @@ A fast, dependency-free static site — plain HTML, CSS, and vanilla JavaScript.
 - **Admin panel** — `admin.html` signs in with a GitHub fine-grained token and writes notices/photos straight to the repository via the Contents API. No backend, no database.
 - **Accessible** — skip link, ARIA labels, focus trapping and focus restoration on every dialog, `inert` background, keyboard navigation, and `prefers-reduced-motion` support.
 - **Checked in CI** — a dependency-free script validates the data files, i18n coverage, local links and page metadata on every push.
+
+---
+
+## Design
+
+The site is built to look like an institution, not a landing page.
+
+- **Photography leads.** The homepage opens on a split screen: the words on paper to the left, an unretouched photograph of the school building bleeding to the right. Nothing is stock. The school-life strip further down uses photographs from the school's own album — the building on an ordinary morning, the SEE batch of 2082, and the dance squad at the inter-school championship.
+- **A serif for the voice, a sans for the interface.** Headings, statistics and pull quotes are set in **Fraunces** (a warm, slightly wonky old-style serif); buttons, labels, tables and navigation are set in **Inter**. Nepali text is set in **Noto Sans Devanagari** in both languages, because Inter has no Devanagari glyphs.
+- **An institutional palette.** Ink `#221B16`, oxblood `#6E1B1B`, antique gold `#C8912B` on warm paper `#FAF6EF` — read off the crest and its years of paint and brick, not borrowed from a template. Eighteen colour pairs are contrast-checked in CI, so no future tweak can quietly make the site unreadable.
+- **Nepal, on the record.** The Devanagari lockup sits above the homepage headline, the footer carries the school's Nepali name and the Bikram Sambat founding year (2055), counters render in Devanagari digits in Nepali mode, and the photographs are of this village, this building and these students.
+- **Motion with restraint.** A staggered entrance cascade, a slow push-in on the hero photograph, scroll reveals, and a hover lift. Every one of them is switched off under `prefers-reduced-motion: reduce`.
+
+### Photographs
+
+`assets/photos/` holds five crops of three source photographs. Each is pre-rendered at two or three widths in **AVIF, WebP and JPEG**, and served through `<picture>` with `srcset`/`sizes`, so a phone downloads roughly 30–50 KB instead of a megabyte. The hero image carries `fetchpriority="high"`; everything else is `loading="lazy"`. Every image has real `alt` text and explicit `width`/`height` — the identity check in CI fails the build if either goes missing.
+
+| File | Subject | Source |
+|------|---------|--------|
+| `school.jpg` | The main building, morning | Photograph by Prakash Kushwaha (2025), watermark cropped out |
+| `school-detail.jpg` | Assembly on the balconies | Crop of the same frame |
+| `school-portrait.jpg` | Building, portrait crop | Crop of the same frame |
+| `batch.jpg` | SEE Batch 2082 | School album |
+| `dance.jpg` | Inter-school dance champions, 2082 | School album |
+
+To swap in new photographs, crop them to the same subjects and re-run the three-width conversion (AVIF/WebP/JPEG); no build step is involved and no other file needs to change.
 
 ---
 
@@ -60,9 +86,7 @@ A fast, dependency-free static site — plain HTML, CSS, and vanilla JavaScript.
 ├── 404.html                Not-found page (GitHub Pages uses this automatically)
 ├── README.md
 ├── robots.txt, sitemap.xml
-├── Homepage.jpg            Hero photo (fallback)
-├── Homepage-1280.webp      Hero photo, 1280px
-├── Homepage-800.webp       Hero photo, 800px
+├── Homepage.jpg            Original campus photograph (source for the crops)
 ├── GNlogo.jpg              School logo — letterhead (print quality)
 ├── GNlogo.webp             School logo — header/footer
 │
@@ -72,6 +96,7 @@ A fast, dependency-free static site — plain HTML, CSS, and vanilla JavaScript.
 │   ├── apple-touch-icon.png
 │   ├── gallery/            Gallery photos
 │   ├── notice/             Downloadable attachments (e.g. exam routine CSV)
+│   ├── photos/             Hero and school-life photographs (AVIF/WebP/JPEG)
 │   └── team/               Faculty photos
 │
 ├── css/
@@ -289,14 +314,15 @@ An array of gallery items:
 
 ## Design system & motion
 
-No framework, so the design lives in one place: `css/style.css`. The palette is taken from the school crest itself — the royal-blue star, the red lotus with its flame, the green laurel and the gold ribbon.
+No framework, so the design lives in one place: `css/style.css`. Every colour, typeface, radius and duration is a custom property at the top of the file.
 
-- **Four colours, one job each.** Crest **blue** (`--navy`, `--navy-600`) for structure and dark bands, lotus **red** (`--crimson`) for links and emphasis, laurel **green** (`--green`) for accents, ribbon **gold** (`--gold`) for primary actions and brand marks — all over an **ink** text colour on warm **cream** paper (`--cream`, `--paper-2`) with warm hairlines (`--line`) instead of grey.
-- **Type.** `Manrope` (500–800) for headings with tight tracking, `Inter` for body, `Noto Sans Devanagari` (`--font-np`) applied automatically in Nepali. Fluid `clamp()` scale, so there is no separate mobile ramp.
-- **Nepal layer** (section `30d`). The Devanagari lockup *ज्ञान निकेतन माध्यमिक विद्यालय* above the homepage headline, a lotus watermark drawn from the crest, a three-range **Himalaya ridge** above every footer that drifts on scroll, a four-colour crest strip opening the footer, and the Bikram Sambat founding year.
-- **Nepali numerals.** In Nepali the counters render in Devanagari digits and re-render when the language is switched.
-- **Motion.** One titled block (`30c. MOTION SYSTEM`) holds every keyframe; one `prefers-reduced-motion` block switches all of it off, including the ridge drift and parallax.
-- **Contrast is enforced.** `scripts/check.js` asserts WCAG AA for sixteen real pairings across the new palette — crimson links on both surfaces, ink on gold, copy on the crest-blue band, eyebrow gold, muted captions.
+- **Three colours, one job each.** Ink `#221B16` for structure, text and the dark bands; oxblood `#6E1B1B` for links, primary buttons and rules; antique gold `#C8912B` for eyebrows, marks and margins. Warm neutrals — `--cream`, `--paper-2`, `--line`, a brown-shifted grey ramp — replace every cold grey, so the paper never fights the photographs. The palette is read off the crest (its gold ribbon and the oxblood of its lotus) rather than lifted from a template, and the old crest-token names (`--navy*`, `--crimson*`) remain as aliases so no component silently loses its colour.
+- **Two typefaces, two jobs.** Fraunces for anything with a voice — headings, statistics, pull quotes, numerals — at weight 500–600 with optical sizing and `SOFT`/`WONK` pinned to 0, so it reads institutional rather than whimsical. Inter for the interface: buttons, labels, tables, captions, navigation, everything below 15 px. Nepali is set in Noto Sans Devanagari for *both* languages, because neither Fraunces nor Inter has Devanagari glyphs. Fluid `clamp()` scale throughout — there is no separate mobile ramp.
+- **The split hero.** `index.html` opens on `grid-template-columns: 1fr 1.04fr`: a paper column whose left edge aligns to the page gutter, and a photograph that bleeds to the window edge, separated by a hairline seam. On narrow screens the photograph drops below the copy and becomes a 16:10 plate. The place chip is a `<figcaption>` on the photograph, so it is read as a caption rather than a floating badge.
+- **Nepal layer** (section `30d`). The Devanagari lockup *ज्ञान निकेतन माध्यमिक विद्यालय* with the lotus mark above the homepage headline; the school's Nepali name and Bikram Sambat founding year in the footer; Devanagari digits in the counters whenever Nepali is selected.
+- **Motion.** One titled block (`30c. MOTION SYSTEM`) holds every keyframe: the staggered hero cascade, the slow push-in on the hero photograph, scroll reveals, the sheen on the primary button, the pulse on the admissions badge. One `prefers-reduced-motion` block switches all of it off.
+- **Contrast is enforced.** `scripts/check.js` asserts WCAG AA for eighteen real pairings across the palette — oxblood and ink on both paper surfaces, white on oxblood, ink on gold, gold on ink, the muted caption grey, and the four category pills. Change a token and CI tells you which pair you broke.
+- **Identity is guarded.** A second CI check fails if the Devanagari lockup, the lotus mark, the footer's Nepali name, or any of the five photographs (and their responsive variants) disappear — or if a photograph is ever given empty `alt` text or no `width`/`height`.
 
 ## Accessibility
 
@@ -309,7 +335,7 @@ What is actually implemented (rather than merely intended):
 - Lightbox is navigable with <kbd>←</kbd> / <kbd>→</kbd> / <kbd>Esc</kbd>.
 - Form errors are announced via `role="status"`, invalid fields get `aria-invalid`.
 - Animations respect `prefers-reduced-motion: reduce`.
-- Colour contrast meets WCAG AA — and `scripts/check.js` fails the build if a colour token drops one of ten real foreground/background pairings below 4.5:1. Focus rings are visible on all interactive elements.
+- Colour contrast meets WCAG AA — and `scripts/check.js` fails the build if a colour token drops one of eighteen real foreground/background pairings below 4.5:1. Focus rings are visible on all interactive elements.
 - Labels never shrink below `.75rem`; the smallest informational type on screen is readable on a phone.
 - Enquiry forms carry a visually hidden honeypot (`name="website"`) that automated submissions fill in and humans cannot reach.
 
