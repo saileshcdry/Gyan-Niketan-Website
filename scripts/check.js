@@ -340,16 +340,18 @@ function contrastRatio(a, b) {
 }
 
 const CONTRAST_PAIRS = [
-  ['jade', 'white', 'body and prose links'],
-  ['jade', 'paper-2', 'links on the alternating surface'],
-  ['ink', 'gold', 'primary button label'],
-  ['gold-800', 'white', 'eyebrow and breadcrumb leaf'],
+  ['crimson', 'cream', 'body and prose links'],
+  ['crimson', 'paper-2', 'links on the alternating surface'],
+  ['ink', 'cream', 'headings and body copy'],
+  ['gold-800', 'cream', 'eyebrow and breadcrumb leaf'],
   ['gold-800', 'paper-2', 'eyebrow on the alternating surface'],
-  ['gray-500', 'white', 'muted caption'],
+  ['gray-500', 'cream', 'muted caption'],
   ['gray-700', 'paper-2', 'secondary copy on the alternating surface'],
   ['white', 'ink', 'footer and stats band copy'],
+  ['white', 'navy-600', 'copy on the crest-blue band'],
   ['gold', 'ink', 'footer icons and stat suffixes'],
-  ['navy', 'gold', 'legacy gold surface'],
+  ['ink', 'gold', 'primary button label'],
+  ['green', 'cream', 'laurel accent text'],
   ['info-ink', 'info-bg', 'info pill'],
   ['ok-ink', 'ok-bg', 'success pill'],
   ['warn-ink', 'warn-bg', 'warning pill'],
@@ -380,6 +382,33 @@ function checkContrast() {
     checked += 1;
   }
   pass(`contrast: ${checked} colour pairs clear WCAG AA`);
+}
+
+/* ------------------------------------------------------------------ */
+/* 4c · Identity layer                                                 */
+/*    The Nepali motifs are easy to lose in a refactor and nobody      */
+/*    would notice on a page they don't open. Lock the essentials.     */
+/* ------------------------------------------------------------------ */
+
+function checkIdentity() {
+  const layoutJs = read('js/layout.js');
+  const css = read('css/style.css');
+  const index = read('index.html');
+
+  for (const symbol of ['i-lotus', 'i-laurel', 'i-flag-np']) {
+    if (!layoutJs.includes(`id="${symbol}"`)) err(`js/layout.js: icon symbol ${symbol} is missing`);
+  }
+  if (!/footer-ridge/.test(layoutJs)) err('js/layout.js: the Himalaya ridge is no longer rendered above the footer');
+  for (const cls of ['.footer-ridge', '.footer-crest-line', '.hero-motif', '.hero-kicker', '.hero-place']) {
+    if (!css.includes(cls)) err(`css/style.css: ${cls} is missing from the identity layer`);
+  }
+  if (!/hero-kicker/.test(index) || !/[\u0900-\u097F]/.test(index)) {
+    err('index.html: the Devanagari lockup above the headline is gone');
+  }
+  if (!/footer-np/.test(read('js/layout.js'))) {
+    err('js/layout.js: the Devanagari school name is no longer in the footer');
+  }
+  pass('identity layer intact (lotus, ridge, crest strip, Devanagari lockup)');
 }
 
 /* ------------------------------------------------------------------ */
@@ -485,6 +514,7 @@ checkReferences();
 checkPages();
 checkContactConsistency();
 checkContrast();
+checkIdentity();
 checkRegressions();
 
 const line = '─'.repeat(64);
