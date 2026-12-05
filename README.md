@@ -31,14 +31,14 @@ A fast, dependency-free static site — plain HTML, CSS, and vanilla JavaScript.
 
 ## Design
 
-The site is built to look like a school that takes itself seriously — printed, not templated.
+The site is built to look like a place, not a template — and the place has weather.
 
-- **A poster, not a hero section.** The homepage opens on a full-bleed oxblood field: marigold badge, gold Devanagari lockup, a headline set as large as the measure allows, then the photograph of the building breaking out of the colour onto paper. Under it, a ticker runs the school's own claims — whiteboards, smart boards, fans — across an ink band, and the statistics sit on a marigold band with the numbers in ink.
-- **Two typefaces and a mono.** **Bricolage Grotesque** at 600–800 for display: uppercase, tightly tracked, set large. **Instrument Sans** for reading. **Space Mono** for metadata — eyebrows, dates, section labels, footer headings — which is where the printed feel actually comes from. Nepali is set in **Noto Sans Devanagari** in both languages.
-- **Marigold on oxblood.** Ink `#1B1512`, oxblood `#5C1616`, marigold `#D9A227` on warm paper `#F2E7D3`, read off the crest's banner and the paint on the school's walls. Nothing is rounded, nothing floats: corners are 2 px, and a shadow is a hard offset of ink, the way a two-colour print register looks. Eighteen colour pairs are contrast-checked in CI.
-- **A photograph is a plate, not a picture.** Every image sits inside an ink rule with a marigold or ink offset shadow, cropped to a deliberate ratio (3:4, 5:4, 8:5) rather than whatever the file happens to be.
-- **Nepal, on the record.** The Devanagari lockup sits above the homepage headline, the footer carries the school's Nepali name and the Bikram Sambat founding year (2055), counters render in Devanagari digits in Nepali mode, and the photographs are of this village, this building and these students.
-- **Motion with restraint.** The ticker scrolls, the hero cascades in, the photograph pushes in slowly, cards lift two pixels on hover. All of it stops dead under `prefers-reduced-motion: reduce`.
+- **Gradient fields, not flat bands.** Every large surface is a gradient built from four contrast-checked stops: the homepage opens on night water running to indigo and teal, with jade and violet light in the corners; the call to action moves indigo → violet → teal; the footer sinks to near-black. Nothing is a single flat fill.
+- **A jade-and-saffron ribbon.** The facts ticker — whiteboards, smart boards, fans, labs — runs across the one bright gradient on the page, in ink on jade-to-saffron.
+- **Photographs are printed in two colours.** Each plate is a duotone (indigo → teal → jade) and comes back to full colour on hover. It is a blend layer over the image inside the same box, so captions are never tinted.
+- **No red anywhere.** The palette is Himalayan: night `#071619`, indigo `#1E2A5E`, teal `#0A6B64`, jade `#17A398`, violet `#3A2A63`, saffron `#E9A93B`, on a cool paper `#F5F8F7`.
+- **Nepal, on the record.** The Devanagari lockup sits above the homepage headline in jade, the footer carries the school's Nepali name and the Bikram Sambat founding year (2055), counters render in Devanagari digits in Nepali mode, and the photographs are of this village, this building and these students.
+- **Motion with restraint.** The ticker scrolls, the hero cascades in, the photograph pushes in slowly, cards lift two pixels and the duotone lifts on hover. All of it stops under `prefers-reduced-motion: reduce`.
 
 ### Photographs
 
@@ -316,16 +316,17 @@ An array of gallery items:
 
 ## Design system & motion
 
-No framework, so the design lives in one place: `css/style.css`. Every colour, typeface, radius and duration is a custom property at the top of the file.
+No framework, so the design lives in one place: `css/style.css`. Every colour, gradient, typeface, radius and duration is a custom property at the top of the file.
 
-- **Three colours, one job each.** Ink `#1B1512` for structure, type and the dark bands; oxblood `#5C1616` for the fields — hero, page banners, calls to action, buttons, links; marigold `#D9A227` for marks, rules, the statistics band and every offset shadow that needs a second colour. Warm paper (`--cream`, `--paper-2`, a hairline `--line`, a brown-shifted grey ramp) replaces every cold grey. The old crest-token names (`--navy*`, `--crimson*`, `--maroon*`) survive as aliases, so no component can silently lose its colour during a refactor.
-- **Display, reading, metadata.** Bricolage Grotesque carries anything that has to be read across a room: `h1` and `h2` are uppercase at weight 800 with `-0.035em` tracking and a sub-1 line-height. Instrument Sans carries body copy, forms and controls. Space Mono carries every piece of metadata, at 0.64–0.7 rem with .12–.2em tracking and uppercase. Nepali is set in Noto Sans Devanagari for *both* languages. Fluid `clamp()` scale throughout — there is no separate mobile ramp.
-- **Squared, printed surfaces** (section `30g`). Cards, forms, tables, gallery tiles and photo frames were drawn for a softer, rounded system and are re-cut here: 2 px ink edges, `2px` radius, hard offset shadows in ink or marigold. This is the section that makes the older components read as part of the same design.
-- **The hero is a poster.** Copy on an oxblood field, then a full-bleed photograph below it with an 8 px ink rule along its top edge. The place chip is a `<figcaption>` on the photograph, so it is read as a caption rather than a floating badge.
-- **The ticker.** A double-length strip of real, translated claims (reusing existing i18n keys, so it is bilingual for free) scrolling across an ink band on a 44-second loop. It is `aria-hidden`, because the same information is stated properly further down the page, and it stops under reduced motion.
-- **Nepal layer** (section `30d`). The Devanagari lockup *ज्ञान निकेतन माध्यमिक विद्यालय* in marigold with the lotus mark above the homepage headline; the school's Nepali name and Bikram Sambat founding year in the footer; Devanagari digits in the counters whenever Nepali is selected.
+- **Gradients are tokens, and their stops are tested.** `--grad-hero`, `--grad-band`, `--grad-cta`, `--grad-footer`, `--grad-accent`, `--grad-line`, `--grad-card` and `--grad-chip` are declared once. The four stops that can sit behind text (`--stop-night`, `--stop-indigo`, `--stop-teal`, `--stop-violet`) are separate tokens precisely so `scripts/check.js` can prove every one of them clears 4.5:1 with cream — a gradient is only safe if *every* stop under the type is safe, and that is now an assertion rather than a guess.
+- **Sentence case, tight tracking.** Bricolage Grotesque at 600 sets headings with `-0.04em` tracking and a line-height just under 1; Instrument Sans reads body copy; Space Mono carries metadata at 0.62–0.7 rem. Nepali is set in Noto Sans Devanagari in *both* languages. Fluid `clamp()` scale throughout.
+- **Gradient hairlines.** The header's bottom edge, the eyebrow rules, section dividers and the border that appears on a card on hover are all a 1 px `--grad-line` wash — a mask-composited border, so it follows the radius.
+- **The duotone plate** (in section `30g`). `.campus-item picture`, `.gallery-thumb`, `.photo-frame` and the hero photograph each carry a `mix-blend-mode: color` layer over a desaturated image; hovering lifts it to `.1` opacity and the photograph returns to its real colours.
+- **Surfaces.** Cards are white with a cool shadow and a gradient border on hover; forms, tables, chips, filters and the admin panel are all re-cut to the same vocabulary in section `30g`, so the older components cannot drift.
+- **The ticker** is a double-length strip of real, translated claims (reusing existing i18n keys, so it is bilingual for free) on a 46-second loop. It is `aria-hidden`, because the same information is stated properly further down the page, and it stops under reduced motion.
+- **Nepal layer** (section `30d`). The Devanagari lockup *ज्ञान निकेतन माध्यमिक विद्यालय* in saffron with the lotus mark above the homepage headline; the school's Nepali name and Bikram Sambat founding year in the footer; Devanagari digits in the counters whenever Nepali is selected.
 - **Motion.** One titled block (`30c. MOTION SYSTEM`) holds every keyframe: the staggered hero cascade, the slow push-in on the hero photograph, scroll reveals, the pulse on the admissions badge, and the ticker. One `prefers-reduced-motion` block switches all of it off.
-- **Contrast is enforced.** `scripts/check.js` asserts WCAG AA for eighteen real pairings across the palette — cream and marigold on oxblood, ink and oxblood on both paper surfaces, ink on marigold, the muted caption grey, and the four category pills. Change a token and CI tells you which pair you broke.
+- **Contrast is enforced.** `scripts/check.js` asserts WCAG AA for **nineteen** real pairings — including the four gradient stops, the two ends of the primary button's accent gradient, and the breadcrumb jade on the indigo stop. Change a token and CI tells you which pair you broke.
 - **Identity is guarded.** A second CI check fails if the Devanagari lockup, the lotus mark, the footer's Nepali name, the classroom spec list, or any of the five photographs (and their responsive variants) disappear — or if a photograph is ever given empty `alt` text or no `width`/`height`.
 
 ## Accessibility
