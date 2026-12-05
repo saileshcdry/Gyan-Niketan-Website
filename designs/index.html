@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three design directions — Gyan Niketan</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white:#FCFCFA; --ink:#14130F; --ink-60:#4A4841; --ink-40:#78756C;
+    --hair:#E2DFD6; --red:#A32118; --gold:#B98A2A;
+    --sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+    --serif:"Instrument Serif",Georgia,serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--white);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:clamp(28px,6vw,72px) clamp(18px,4vw,40px)}
+  .label{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-40);margin:0}
+  h1{margin:.4em 0 .5em;font-weight:500;font-size:clamp(2rem,5vw,3.4rem);line-height:1;letter-spacing:-.04em;max-width:20ch}
+  h1 em{font-family:var(--serif);font-style:italic;font-weight:400}
+  .lede{margin:0 0 2.4em;max-width:60ch;color:var(--ink-60);font-size:1.04rem}
+  .list{display:grid;gap:0;border-top:1px solid var(--hair)}
+  .item{display:grid;grid-template-columns:64px 1fr auto;gap:clamp(14px,3vw,32px);align-items:start;padding:clamp(20px,3vw,30px) 0;border-bottom:1px solid var(--hair)}
+  .item__n{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--gold);padding-top:6px}
+  .item h2{margin:0 0 .3em;font-weight:600;font-size:clamp(1.2rem,2.2vw,1.55rem);letter-spacing:-.025em}
+  .item p{margin:0;color:var(--ink-60);font-size:.95rem;max-width:58ch}
+  .item .swatches{display:flex;gap:5px;margin-top:.8em}
+  .item .swatches i{width:22px;height:22px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.08)}
+  .go{align-self:center;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);border-radius:999px;padding:11px 18px;font-size:.9rem;font-weight:500;white-space:nowrap;transition:background .16s ease,color .16s ease}
+  .go:hover{background:var(--ink);color:var(--white)}
+  .note{margin:2.6em 0 0;padding-top:1.4em;border-top:1px solid var(--hair);color:var(--ink-40);font-size:.88rem;max-width:66ch}
+  @media(max-width:640px){.item{grid-template-columns:1fr;gap:12px}.item__n{padding-top:0}.go{justify-self:start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="label">Prototypes · not the live site</p>
+  <h1>Three ways this school could <em>look.</em></h1>
+  <p class="lede">
+    Same content, same photographs, same facts — three different design systems.
+    Each is a complete, responsive page rather than a mock-up, so what you see is
+    what the real pages would be built from. Pick one and I will roll that system
+    across all ten pages.
+  </p>
+
+  <div class="list">
+
+    <article class="item">
+      <p class="item__n">01</p>
+      <div>
+        <h2>Broadsheet</h2>
+        <p>
+          Newspaper logic: hairline rules instead of cards, mono datelines, a very large
+          high-contrast serif, and columns that are actually justified. Feels like an
+          established institution that prints things — a prospectus, a letterhead, a
+          yearbook. Type: Instrument Serif, Archivo, JetBrains Mono.
+        </p>
+        <div class="swatches" aria-hidden="true">
+          <i style="background:#F4F1E8"></i><i style="background:#16150F"></i>
+          <i style="background:#A32118"></i><i style="background:#CFC7B4"></i>
+        </div>
+      </div>
+      <a class="go" href="01-broadsheet.html">Open 01 →</a>
+    </article>
+
+    <article class="item">
+      <p class="item__n">02</p>
+      <div>
+        <h2>Poster</h2>
+        <p>
+          Screen-printed prospectus: one oxblood field, oversized tight grotesque type that
+          breaks the grid, photographs with hard offset shadows, and a facts ticker running
+          under the hero. The loudest of the three, and the most memorable on a phone.
+          Type: Bricolage Grotesque, Instrument Sans, Space Mono.
+        </p>
+        <div class="swatches" aria-hidden="true">
+          <i style="background:#5C1616"></i><i style="background:#F2E7D3"></i>
+          <i style="background:#D9A227"></i><i style="background:#1B1512"></i>
+        </div>
+      </div>
+      <a class="go" href="02-poster.html">Open 02 →</a>
+    </article>
+
+    <article class="item">
+      <p class="item__n">03</p>
+      <div>
+        <h2>Grid</h2>
+        <p>
+          The quiet, precise one: near-white paper, hairlines, a persistent side rail with
+          vertical type, and a bento of tiles where the photograph is the largest object.
+          Reads as a modern product site without borrowing its clichés — and the calmest
+          of the three under a projector in a school office.
+          Type: Instrument Sans, Instrument Serif, IBM Plex Mono.
+        </p>
+        <div class="swatches" aria-hidden="true">
+          <i style="background:#FCFCFA"></i><i style="background:#14130F"></i>
+          <i style="background:#A32118"></i><i style="background:#B98A2A"></i>
+        </div>
+      </div>
+      <a class="go" href="03-grid.html">Open 03 →</a>
+    </article>
+
+  </div>
+
+  <p class="note">
+    All three use the school's own photographs, the real contact details and the
+    correct classroom facts. No dependencies, no build step, no trackers — each is one
+    HTML file and one stylesheet. Try them on a phone as well as a desktop: the
+    differences between the three are mostly in how they collapse.
+  </p>
+</div>
+</body>
+</html>
