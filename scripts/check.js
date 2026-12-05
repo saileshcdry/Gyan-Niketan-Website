@@ -339,25 +339,29 @@ function contrastRatio(a, b) {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
+/* Eighteen real pairings, including the four gradient stops that sit
+   behind text. A gradient is only safe if *every* stop it passes under
+   the type clears the floor, so the stops are tokens and are tested. */
 const CONTRAST_PAIRS = [
-  ['ink', 'cream', 'headings and body copy'],
+  ['ink', 'paper', 'headings and body copy'],
   ['text', 'paper-2', 'body copy on the alternating surface'],
-  ['maroon', 'cream', 'prose links'],
-  ['maroon', 'paper-2', 'links on the alternating surface'],
-  ['white', 'maroon', 'primary button label'],
-  ['ink', 'gold', 'gold button label'],
-  ['gold-800', 'cream', 'eyebrow and breadcrumb leaf'],
-  ['gold-800', 'paper-2', 'eyebrow on the alternating surface'],
-  ['gray-500', 'cream', 'muted caption'],
+  ['teal-700', 'paper', 'links on paper'],
+  ['teal-700', 'paper-2', 'links on the alternating surface'],
+  ['cream', 'stop-night', 'cream type over the dark end of a gradient'],
+  ['cream', 'stop-indigo', 'cream type over the indigo stop'],
+  ['cream', 'stop-teal', 'cream type over the teal stop'],
+  ['cream', 'stop-violet', 'cream type over the violet stop'],
+  ['jade-300', 'stop-night', 'hero link over the dark end'],
+  ['jade-300', 'stop-indigo', 'breadcrumb over the indigo stop'],
+  ['jade-300', 'stop-teal', 'hero link over the teal stop'],
+  ['jade-300', 'navy-900', 'footer headings on the footer gradient'],
+  ['ink', 'jade', 'primary button label over the accent gradient'],
+  ['ink', 'saffron', 'primary button label over its warm end'],
+  ['saffron-700', 'paper', 'eyebrow on paper'],
+  ['saffron-700', 'paper-2', 'eyebrow on the alternating surface'],
+  ['gray-500', 'paper', 'muted caption'],
   ['gray-700', 'paper-2', 'secondary copy on the alternating surface'],
-  ['white', 'ink', 'footer and stats band copy'],
-  ['gold', 'ink', 'footer icons and stat suffixes'],
-  ['white', 'maroon-700', 'footer headline'],
-  ['green', 'cream', 'result and laurel accent text'],
-  ['info-ink', 'info-bg', 'info pill'],
-  ['ok-ink', 'ok-bg', 'success pill'],
-  ['warn-ink', 'warn-bg', 'warning pill'],
-  ['purple-ink', 'purple-bg', 'category pill'],
+  ['white', 'ink', 'pills and table headers'],
 ];
 
 function checkContrast() {
