@@ -4618,3 +4618,14 @@ h1 em, h2 em {
 
 .notice-card .link-arrow { grid-column: 1; grid-row: auto; justify-self: start; margin-top: .6rem; }
 }
+/* ---------------------------------------------------------------
+   [hidden] must win. drawGallery()/refreshGalleryFilters() hide
+   categories with no photographs by setting the hidden attribute;
+   a display rule on the same element would silently defeat it.
+   --------------------------------------------------------------- */
+.gallery-filters button[hidden],
+.notice-filters button[hidden],
+[data-gallery-filter][hidden] { display: none !important; }
+
+/* a category chip carries its count; keep the figure quiet */
+.gallery-filters button, .notice-filters button { font-variant-numeric: tabular-nums; }
