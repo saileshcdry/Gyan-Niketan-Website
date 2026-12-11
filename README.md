@@ -17,7 +17,7 @@ A fast, dependency-free static site — plain HTML, CSS, and vanilla JavaScript.
 - **Classrooms described as they are** — whiteboards in every room, interactive smart boards in the senior classes, a ceiling fan in every classroom. The claims live in one spec list on the homepage and in the facilities list on *Academics*, and `scripts/check.js` fails the build if they disappear.
 - **Printable notice letterhead** — clicking a notice opens a formal letterhead with a Print button and automatic paper size (A5 for short notices, A4 for longer ones).
 - **Exam routines from a spreadsheet** — the admin panel parses an uploaded **CSV** into a class-by-date matrix and stores it on the notice; the letterhead renders it as a table, split into chunks of seven class columns so it stays legible on a phone and fits A4. Legacy row-based schedules (`[{date, time, subject, grade}]`) are still supported.
-- **Motion with a brake** — a hand-written CSS/JS motion layer: a staggered hero entrance, a slow push-in on the hero photograph, scroll-reveal with stagger, a gold scroll-progress hairline, and hover states that lift and glide. Everything is switched off under `prefers-reduced-motion: reduce`.
+- **Motion with a brake** — a hand-written CSS/JS motion layer: a staggered hero entrance, a slow push-in on the hero photograph, scroll-reveal with stagger, a coral scroll-progress hairline, and hover states that lift and glide. Everything is switched off under `prefers-reduced-motion: reduce`.
 - **Mobile action bar** — on phones, a sticky *Apply for admission* / *Call the office* bar appears once the visitor scrolls past the hero.
 - **Privacy-first map** — Google Maps is loaded only when a visitor presses *Load interactive map*; no third-party iframe or script runs before that.
 - **No broken images** — a missing photo degrades into a designed monogram plate with the subject's initials, never a browser error icon.
@@ -33,11 +33,14 @@ A fast, dependency-free static site — plain HTML, CSS, and vanilla JavaScript.
 
 The site is built to look like a place, not a template — and the place has weather.
 
-- **Gradient fields, not flat bands.** Every large surface is a gradient built from four contrast-checked stops: the homepage opens on night water running to indigo and teal, with jade and violet light in the corners; the call to action moves indigo → violet → teal; the footer sinks to near-black. Nothing is a single flat fill.
-- **A jade-and-saffron ribbon.** The facts ticker — whiteboards, smart boards, fans, labs — runs across the one bright gradient on the page, in ink on jade-to-saffron.
-- **Photographs are printed in two colours.** Each plate is a duotone (indigo → teal → jade) and comes back to full colour on hover. It is a blend layer over the image inside the same box, so captions are never tinted.
-- **No red anywhere.** The palette is Himalayan: night `#071619`, indigo `#1E2A5E`, teal `#0A6B64`, jade `#17A398`, violet `#3A2A63`, saffron `#E9A93B`, on a cool paper `#F5F8F7`.
-- **Nepal, on the record.** The Devanagari lockup sits above the homepage headline in jade, the footer carries the school's Nepali name and the Bikram Sambat founding year (2055), counters render in Devanagari digits in Nepali mode, and the photographs are of this village, this building and these students.
+![The palette: Midnight Navy, Ice Blue and Hot Coral](docs/palette-midnight-ice-coral.webp)
+
+- **Gradient fields, not flat bands.** Every large surface is a gradient built from four contrast-checked stops: the homepage opens on midnight navy running to slate blue, with an ice-blue glow in one corner and a coral one in the other; the call to action moves navy → violet-navy → deep blue; the footer sinks to near-black. Nothing is a single flat fill.
+- **An ice-to-coral ribbon.** The facts ticker — whiteboards, smart boards, fans, labs — runs across the one bright gradient on the page, in midnight on ice blue running to hot coral. The primary button wears the same ribbon.
+- **Photographs are printed in two colours.** Each plate is a duotone (midnight navy → slate blue → ice blue) and comes back to full colour on hover. It is a blend layer over the image inside the same box, so captions are never tinted.
+- **Three colours, three jobs.** Midnight Navy `#0C1E3D` is the ground — every dark field, every piece of type, every shadow. Ice Blue `#A9D8F5` is the cold light — links and accents on the navy, soft tinted chips on paper. Hot Coral `#FF6B5B` is the heat — the primary action, the warm corner of each field, and nothing else. The paper is a cold, faintly blue `#F4F8FD`; the type on dark fields is frost `#F2F8FF`.
+- **Coral never carries black type.** It carries Midnight Navy (`#0C1E3D`, 4.4–5.9:1) or frost (4.5:1+). Where coral has to be *read* on paper — an eyebrow, an accent, a chip label — the token drops to `--coral-700` `#B3341F`, which clears AA on white, on the paper and on its own pale wash.
+- **Nepal, on the record.** The Devanagari lockup sits above the homepage headline in hot coral, the footer carries the school's Nepali name and the Bikram Sambat founding year (2055), counters render in Devanagari digits in Nepali mode, and the photographs are of this village, this building and these students.
 - **Motion with restraint.** The ticker scrolls, the hero cascades in, the photograph pushes in slowly, cards lift two pixels and the duotone lifts on hover. All of it stops under `prefers-reduced-motion: reduce`.
 
 ### Photographs
@@ -318,15 +321,15 @@ An array of gallery items:
 
 No framework, so the design lives in one place: `css/style.css`. Every colour, gradient, typeface, radius and duration is a custom property at the top of the file.
 
-- **Gradients are tokens, and their stops are tested.** `--grad-hero`, `--grad-band`, `--grad-cta`, `--grad-footer`, `--grad-accent`, `--grad-line`, `--grad-card` and `--grad-chip` are declared once. The four stops that can sit behind text (`--stop-night`, `--stop-indigo`, `--stop-teal`, `--stop-violet`) are separate tokens precisely so `scripts/check.js` can prove every one of them clears 4.5:1 with cream — a gradient is only safe if *every* stop under the type is safe, and that is now an assertion rather than a guess.
+- **Gradients are tokens, and their stops are tested.** `--grad-hero`, `--grad-band`, `--grad-cta`, `--grad-footer`, `--grad-accent`, `--grad-line`, `--grad-card` and `--grad-chip` are declared once. The four stops that can sit behind text (`--stop-night`, `--stop-indigo`, `--stop-teal`, `--stop-violet`) are separate tokens precisely so `scripts/check.js` can prove every one of them clears 4.5:1 with frost — a gradient is only safe if *every* stop under the type is safe, and that is now an assertion rather than a guess.
 - **Sentence case, tight tracking.** Bricolage Grotesque at 600 sets headings with `-0.04em` tracking and a line-height just under 1; Instrument Sans reads body copy; Space Mono carries metadata at 0.62–0.7 rem. Nepali is set in Noto Sans Devanagari in *both* languages. Fluid `clamp()` scale throughout.
 - **Gradient hairlines.** The header's bottom edge, the eyebrow rules, section dividers and the border that appears on a card on hover are all a 1 px `--grad-line` wash — a mask-composited border, so it follows the radius.
 - **The duotone plate** (in section `30g`). `.campus-item picture`, `.gallery-thumb`, `.photo-frame` and the hero photograph each carry a `mix-blend-mode: color` layer over a desaturated image; hovering lifts it to `.1` opacity and the photograph returns to its real colours.
 - **Surfaces.** Cards are white with a cool shadow and a gradient border on hover; forms, tables, chips, filters and the admin panel are all re-cut to the same vocabulary in section `30g`, so the older components cannot drift.
 - **The ticker** is a double-length strip of real, translated claims (reusing existing i18n keys, so it is bilingual for free) on a 46-second loop. It is `aria-hidden`, because the same information is stated properly further down the page, and it stops under reduced motion.
-- **Nepal layer** (section `30d`). The Devanagari lockup *ज्ञान निकेतन माध्यमिक विद्यालय* in saffron with the lotus mark above the homepage headline; the school's Nepali name and Bikram Sambat founding year in the footer; Devanagari digits in the counters whenever Nepali is selected.
+- **Nepal layer** (section `30d`). The Devanagari lockup *ज्ञान निकेतन माध्यमिक विद्यालय* in hot coral with the lotus mark above the homepage headline; the school's Nepali name and Bikram Sambat founding year in the footer; Devanagari digits in the counters whenever Nepali is selected.
 - **Motion.** One titled block (`30c. MOTION SYSTEM`) holds every keyframe: the staggered hero cascade, the slow push-in on the hero photograph, scroll reveals, the pulse on the admissions badge, and the ticker. One `prefers-reduced-motion` block switches all of it off.
-- **Contrast is enforced.** `scripts/check.js` asserts WCAG AA for **nineteen** real pairings — including the four gradient stops, the two ends of the primary button's accent gradient, and the breadcrumb jade on the indigo stop. Change a token and CI tells you which pair you broke.
+- **Contrast is enforced.** `scripts/check.js` asserts WCAG AA for **twenty-six** real pairings — including the four gradient stops, both ends of the primary button's ice→coral gradient, the coral display tone over the navy stops, and `--coral-700` on the paper and on its own wash. Change a token and CI tells you which pair you broke.
 - **Identity is guarded.** A second CI check fails if the Devanagari lockup, the lotus mark, the footer's Nepali name, the classroom spec list, or any of the five photographs (and their responsive variants) disappear — or if a photograph is ever given empty `alt` text or no `width`/`height`.
 
 ## Accessibility
@@ -340,7 +343,7 @@ What is actually implemented (rather than merely intended):
 - Lightbox is navigable with <kbd>←</kbd> / <kbd>→</kbd> / <kbd>Esc</kbd>.
 - Form errors are announced via `role="status"`, invalid fields get `aria-invalid`.
 - Animations respect `prefers-reduced-motion: reduce`.
-- Colour contrast meets WCAG AA — and `scripts/check.js` fails the build if a colour token drops one of eighteen real foreground/background pairings below 4.5:1. Focus rings are visible on all interactive elements.
+- Colour contrast meets WCAG AA — and `scripts/check.js` fails the build if a colour token drops one of twenty-six real foreground/background pairings below 4.5:1. Focus rings are coral-600, which clears the 3:1 non-text floor on white, on the paper and on the alternating surface.
 - Labels never shrink below `.75rem`; the smallest informational type on screen is readable on a phone.
 - Enquiry forms carry a visually hidden honeypot (`name="website"`) that automated submissions fill in and humans cannot reach.
 
