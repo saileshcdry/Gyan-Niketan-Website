@@ -414,7 +414,13 @@ function checkIdentity() {
   for (const symbol of ['i-lotus', 'i-flag-np', 'i-pin']) {
     if (!layoutJs.includes(`id="${symbol}"`)) err(`js/layout.js: icon symbol ${symbol} is missing`);
   }
-  for (const cls of ['.hero-kicker', '.hero-place', '.hero-figure', '.campus-grid']) {
+  /* The identity layer is the Devanagari lockup, the lotus mark, the
+     photographs and the classroom facts — not the particular grid they
+     used to sit in. The home hero was rebuilt around a type-led hero and
+     a pinned reel, so the guard checks for what must survive: the
+     lockup, the reel that now carries the photographs, and the
+     wordmark. */
+  for (const cls of ['.hero-kicker', '.hero-title', '.reel__card', '.wordmark']) {
     if (!css.includes(cls)) err(`css/style.css: ${cls} is missing from the identity layer`);
   }
   if (!/hero-kicker/.test(index) || !/[\u0900-\u097F]/.test(index)) {
