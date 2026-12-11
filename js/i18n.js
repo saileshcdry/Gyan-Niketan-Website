@@ -702,10 +702,28 @@ function applyLanguage(lang) {
   document.documentElement.lang = (lang === 'np') ? 'ne' : 'en';
   document.documentElement.setAttribute('data-lang', lang);
 
-  // Translate every element with data-i18n="key"
+  // Translate every element with data-i18n="key".
+  // A trailing "|serif" on the key sets the last word of the value in the
+  // display serif — the house style's one italic word per headline. The
+  // text content stays a single readable string, so translation, the SR
+  // reading order and the language switch all behave as before.
   document.querySelectorAll('[data-i18n]').forEach(function (el) {
-    var val = t(el.getAttribute('data-i18n'));
-    if (val) el.textContent = val;
+    var key = el.getAttribute('data-i18n');
+    var serif = false;
+    if (key.slice(-6) === '|serif') { serif = true; key = key.slice(0, -6); }
+    var val = t(key);
+    if (!val) return;
+
+    if (!serif) { el.textContent = val; return; }
+
+    var cut = val.lastIndexOf(' ');
+    if (cut < 0) { el.textContent = val; return; }
+
+    el.textContent = '';
+    el.appendChild(document.createTextNode(val.slice(0, cut + 1)));
+    var em = document.createElement('em');
+    em.textContent = val.slice(cut + 1);
+    el.appendChild(em);
   });
 
   // Translate every element with data-i18n-attr="attr:key[,attr:key...]"

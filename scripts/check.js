@@ -190,8 +190,11 @@ function checkI18n() {
   for (const file of files) {
     const html = read(file);
     for (const m of html.matchAll(/data-i18n="([^"]+)"/g)) {
-      used.add(m[1]);
-      if (!en.has(m[1])) err(`${file}: data-i18n="${m[1]}" is not defined in js/i18n.js`);
+      /* a key may carry a "|serif" marker: i18n.js sets the value's last
+         word in the display serif. Validate the key itself. */
+      const key = m[1].replace(/\|serif$/, '');
+      used.add(key);
+      if (!en.has(key)) err(`${file}: data-i18n="${m[1]}" is not defined in js/i18n.js`);
     }
     for (const m of html.matchAll(/data-i18n-attr="([^"]+)"/g)) {
       m[1].split(',').forEach((pair) => {

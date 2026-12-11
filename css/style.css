@@ -206,6 +206,22 @@ h1 em, h2 em {
   letter-spacing: -.02em;
   padding-right: .04em;
 }
+/* in the hero the serif word is slightly larger so it reads as the
+   headline's one flourish rather than a change of font mid-sentence */
+.hero-title em {
+  font-size: 1.06em;
+  color: var(--cream);
+}
+/* the display serif has no Devanagari coverage on every platform — for
+   Nepali headlines the emphasis stays in the sans, just lighter */
+[data-lang="np"] h1 em, [data-lang="np"] h2 em {
+  font-family: var(--font-np);
+  font-style: normal;
+  font-weight: 500;
+  color: var(--coral);
+  font-size: 1em;
+}
+[data-lang="np"] .hero-title em { color: var(--coral); }
 h3 {
   font-size: clamp(1.12rem, 1.7vw, 1.32rem);
   font-weight: 600;
