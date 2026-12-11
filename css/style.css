@@ -315,9 +315,8 @@ strong { font-weight: 600; }
 .btn-ghost:hover,
 .btn-outline:hover {
   background: var(--white);
-  border-color: var(--ice-500);
-  color: var(--deep-marine);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 /* on gradient fields the outline inverts */
@@ -1230,15 +1229,14 @@ strong { font-weight: 600; }
 .faculty-card {
   background: var(--white);
   border: 1px solid var(--line);
-  border-top: 4px solid var(--navy);
-  border-radius: 14px;
-  padding: 28px 24px 22px;
+  border-radius: var(--radius-lg);
+  padding: clamp(24px, 2.6vw, 32px) clamp(20px, 2.2vw, 26px);
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
-  box-shadow: var(--shadow-sm);
-  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  box-shadow: none;
+  transition: border-color .22s ease;
 }
 .faculty-card:hover {
   transform: translateY(-3px);
@@ -1362,7 +1360,6 @@ strong { font-weight: 600; }
   background: var(--white);
   border-radius: var(--radius);
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
   font-size: .92rem;
 }
 .info-table th, .info-table td {
@@ -2389,28 +2386,24 @@ strong { font-weight: 600; }
      • everything is switched off under prefers-reduced-motion
    ========================================================= */
 
-@keyframes gnRise     { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes gnRise     { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 @keyframes gnFadeIn   { from { opacity: 0; } to { opacity: 1; } }
-@keyframes gnKenBurns { from { transform: scale(1.08) translateY(-1.2%); } to { transform: scale(1); } }
-@keyframes gnPing     { 0% { box-shadow: 0 0 0 0 rgba(169,216,245,.5); } 70% { box-shadow: 0 0 0 10px rgba(169,216,245,0); } 100% { box-shadow: 0 0 0 0 rgba(169,216,245,0); } }
 
 /* ---------- entrance: hero ---------- */
-.hero-badge   { animation: gnRise .7s var(--ease-out) both; }
-.hero-title   { animation: gnRise .8s var(--ease-out) .07s both; }
-.hero-sub     { animation: gnRise .8s var(--ease-out) .15s both; }
-.hero-actions { animation: gnRise .8s var(--ease-out) .23s both; }
-.hero-alt     { animation: gnRise .8s var(--ease-out) .3s both; }
-.hero-points  { animation: gnRise .8s var(--ease-out) .31s both; }
-/* live dot on "Admissions Open" — the one place a pulse earns its keep */
-.hero-badge::before {
-  content: "";
-  flex: none;
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: var(--ice-300);
-  animation: gnPing 2.6s var(--ease-out) infinite;
+.hero-badge   { animation: gnRise .7s var(--ease-house) both; }
+.hero-title   { animation: gnRise .85s var(--ease-house) .08s both; }
+.hero-sub     { animation: gnRise .8s var(--ease-house) .18s both; }
+.hero-actions { animation: gnRise .8s var(--ease-house) .27s both; }
+.hero-alt     { animation: gnRise .8s var(--ease-house) .34s both; }
+.hero-points  { animation: gnRise .8s var(--ease-house) .4s both; }
+.hero-foot    { animation: gnRise .9s var(--ease-house) .46s both; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-badge, .hero-title, .hero-sub, .hero-actions,
+  .hero-alt, .hero-points, .hero-foot { animation: none; }
 }
-.hero-photo   { animation: gnKenBurns 18s var(--ease-out) both; }
+/* the hero's entrance is the one place a sequenced rise earns its keep;
+   each element is offset by ~80ms so the type assembles rather than lands.
+   The badge dot itself is defined with the badge above — no pulse. */
 
 /* ---------- scroll reveal ----------
    [data-reveal] (section 36) is the single reveal system. */
@@ -2425,37 +2418,12 @@ strong { font-weight: 600; }
 .card-grid > [data-reveal]:nth-child(6),
 .feature-grid > [data-reveal]:nth-child(6) { --i: 5; }
 
-/* ---------- header ---------- */
-.site-header { transition: box-shadow var(--dur) ease, background var(--dur) ease; }
+/* the header is refined in section 48. */
 
-/* reading-progress hairline, driven from main.js */
-.scroll-progress {
-  position: fixed;
-  top: 0; left: 0;
-  height: 3px; width: 100%;
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  background: linear-gradient(90deg, var(--coral) 0%, var(--coral-600) 100%);
-  z-index: 120;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur) ease;
-}
-.scroll-progress.is-active { opacity: 1; }
+/* the reading-progress hairline is defined in section 48. */
 
 /* ---------- buttons ---------- */
-.btn { transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) ease,
-                   box-shadow var(--dur) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease; }
-.btn:hover { transform: translateY(-2px); }
-.btn:active { transform: translateY(0) scale(.985); }
-.btn-gold { position: relative; overflow: hidden; }
-.btn-gold::after {
-  content: "";
-  position: absolute; top: -20%; bottom: -20%; width: 38%;
-  background: linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent);
-  transform: translateX(-140%) skewX(-18deg);
-  pointer-events: none;
-}
+/* button motion is defined in section 38: a 1px lift, nothing more. */
 
 /* ---------- cards ---------- */
 .feature-card, .testi-card, .value-card, .club-card, .step-card, .contact-card, .faculty-card {
