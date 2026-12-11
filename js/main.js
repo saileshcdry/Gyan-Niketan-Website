@@ -1401,22 +1401,30 @@
     requestAnimationFrame(function () { last = -1; frame(); });
   }
 
-  /* The wordmark is sized by measurement, not by a vw guess. */
+  /* The wordmark is sized by measurement, not by a vw guess.
+     The span is inline-block, so its width is the text's own width —
+     scrollWidth on a block box would return the container and the fit
+     would silently do nothing. */
   function initWordmark() {
     var mark = document.querySelector('.wordmark span');
     if (!mark) return;
+
     function fit() {
-      var box = mark.parentElement.getBoundingClientRect().width;
+      var box = mark.parentElement.clientWidth;
       if (!box) return;
       mark.style.fontSize = '100px';
-      var at = mark.scrollWidth;
+      var at = Math.ceil(mark.getBoundingClientRect().width);
       if (!at) return;
-      var size = Math.min((box / at) * 100, 260);
+      /* leave a hair of slack so sub-pixel rounding cannot clip the tail */
+      var size = Math.min((box / at) * 100 * 0.995, 260);
       mark.style.fontSize = size.toFixed(2) + 'px';
     }
+
     fit();
     window.addEventListener('resize', fit, { passive: true });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(fit);
+    }
   }
 
   /* Reveals: hide only once JS is present, so no-JS shows everything. */

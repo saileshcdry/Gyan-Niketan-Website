@@ -3393,13 +3393,14 @@ strong { font-weight: 600; }
    ========================================================= */
 .wordmark {
   overflow: hidden;
+  max-width: 100%;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   padding: clamp(20px, 3vw, 38px) 0;
   background: var(--paper);
 }
 .wordmark span {
-  display: block;
+  display: inline-block;   /* so scrollWidth measures the text, not the box */
   font-family: var(--font-head);
   font-weight: 500;
   letter-spacing: -.045em;
