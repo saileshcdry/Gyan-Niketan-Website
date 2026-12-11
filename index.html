@@ -2,7 +2,7 @@
 <html lang="en" data-lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -29,9 +29,6 @@
 <meta name="twitter:image" content="https://saileshcdry.github.io/Gyan-Niketan-Website/assets/photos/school.jpg">
 <meta name="keywords" content="English Boarding School in Parsa, school in Jeetpur, Gyan Niketan, Badan Nagar school, English medium school Nepal">
 <link rel="preload" as="image" href="assets/photos/school.jpg" fetchpriority="high">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 
 <script type="application/ld+json">
@@ -53,6 +50,8 @@
   "email": "gyanniketan@gmail.com"
 }
 </script>
+  <link rel="preload" href="assets/fonts/manrope-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/manrope-400.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body data-page="home">
 
@@ -71,12 +70,12 @@
   <section class="hero">
 
     <div class="hero-copy">
-      <span class="hero-badge" data-i18n="hero.badge">Admissions Open • Nursery – Class 10</span>
       <p class="hero-kicker">
         <svg class="ic" aria-hidden="true"><use href="#i-lotus"/></svg>
         <span lang="ne">ज्ञान निकेतन माध्यमिक विद्यालय</span>
       </p>
-      <h1 class="hero-title" data-i18n="hero.title">Shaping Confident Learners for a Brighter Nepal</h1>
+      <span class="hero-badge" data-i18n="hero.badge">Admissions Open • Nursery – Class 10</span>
+      <h1 class="hero-title"><span data-i18n="hero.title">Shaping Confident Learners for a Brighter Nepal</span></h1>
       <p class="hero-sub" data-i18n="hero.sub">English-medium education rooted in discipline, curiosity and community — in the heart of Badan Nagar, Parsa-32.</p>
       <div class="hero-actions hero-actions-main">
         <a href="admissions.html" class="btn btn-gold btn-lg" data-i18n="cta.apply">Apply for Admission</a>
@@ -90,23 +89,23 @@
       </ul>
     </div>
 
-    <figure class="hero-figure">
-      <picture>
-        <source type="image/avif" srcset="assets/photos/school-640.avif 640w, assets/photos/school-1024.avif 1024w, assets/photos/school-1280.avif 1280w" sizes="(min-width: 980px) 52vw, 100vw">
-        <source type="image/webp" srcset="assets/photos/school-640.webp 640w, assets/photos/school-1024.webp 1024w, assets/photos/school-1280.webp 1280w" sizes="(min-width: 980px) 52vw, 100vw">
-        <img class="hero-photo" src="assets/photos/school.jpg" alt="The yellow three-storey building of Gyan Niketan on a bright morning, with students along every balcony" width="1280" height="832" fetchpriority="high" decoding="async">
-      </picture>
-      <figcaption class="hero-place">
-        <svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>
+    <div class="hero-foot">
+      <span class="hero-scroll">
+        <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
+        <span data-i18n="hero.scroll">Scroll — the school, in four frames</span>
+      </span>
+      <span class="hero-scroll" aria-hidden="true">
         <span data-i18n="hero.place">Badan Nagar · Parsa-32</span>
-      </figcaption>
-    </figure>
+        <span>·</span>
+        <span data-i18n="hero.est">EST. 2055 B.S.</span>
+      </span>
+    </div>
 
   </section>
 
   <!-- QUICK STATS -->
   <!-- FACTS TICKER -->
-  <div class="ticker" aria-hidden="true">
+  <div class="ticker" role="marquee" aria-label="School at a glance">
     <div class="ticker-track">
       <span data-i18n="room.w1.t">A whiteboard in every classroom</span><i>&#10035;</i>
       <span data-i18n="room.s1.t">Smart boards in the senior classes</span><i>&#10035;</i>
@@ -114,30 +113,30 @@
       <span data-i18n="features.f2.t">Science &amp; Computer Labs</span><i>&#10035;</i>
       <span data-i18n="stats.students">Students Enrolled</span><i>&#10035;</i>
       <span data-i18n="stats.success">SEE Success Rate</span><i>&#10035;</i>
-      <span data-i18n="room.w1.t">A whiteboard in every classroom</span><i>&#10035;</i>
-      <span data-i18n="room.s1.t">Smart boards in the senior classes</span><i>&#10035;</i>
-      <span data-i18n="room.f1.t">A ceiling fan in every room</span><i>&#10035;</i>
-      <span data-i18n="features.f2.t">Science &amp; Computer Labs</span><i>&#10035;</i>
-      <span data-i18n="stats.students">Students Enrolled</span><i>&#10035;</i>
-      <span data-i18n="stats.success">SEE Success Rate</span><i>&#10035;</i>
+      <span aria-hidden="true" data-i18n="room.w1.t">A whiteboard in every classroom</span><i aria-hidden="true">&#10035;</i>
+      <span aria-hidden="true" data-i18n="room.s1.t">Smart boards in the senior classes</span><i aria-hidden="true">&#10035;</i>
+      <span aria-hidden="true" data-i18n="room.f1.t">A ceiling fan in every room</span><i aria-hidden="true">&#10035;</i>
+      <span aria-hidden="true" data-i18n="features.f2.t">Science &amp; Computer Labs</span><i aria-hidden="true">&#10035;</i>
+      <span aria-hidden="true" data-i18n="stats.students">Students Enrolled</span><i aria-hidden="true">&#10035;</i>
+      <span aria-hidden="true" data-i18n="stats.success">SEE Success Rate</span><i aria-hidden="true">&#10035;</i>
     </div>
   </div>
 
   <section class="stats" aria-label="School at a glance">
     <div class="container stats-grid">
-      <div class="stat reveal">
+      <div class="stat" data-reveal style="--i: 0">
         <div class="stat-num"><span data-count="100">0</span><em>%</em></div>
         <p data-i18n="stats.success">SEE Success Rate</p>
       </div>
-      <div class="stat reveal">
+      <div class="stat" data-reveal style="--i: 1">
         <div class="stat-num"><span data-count="850">0</span><em>+</em></div>
         <p data-i18n="stats.students">Students Enrolled</p>
       </div>
-      <div class="stat reveal">
+      <div class="stat" data-reveal style="--i: 2">
         <div class="stat-num"><span data-count="45">0</span><em>+</em></div>
         <p data-i18n="stats.faculty">Dedicated Faculty</p>
       </div>
-      <div class="stat reveal">
+      <div class="stat" data-reveal style="--i: 3">
         <div class="stat-num"><span data-count="6">0</span><em></em></div>
         <p data-i18n="stats.labs">Modern Labs &amp; Facilities</p>
       </div>
@@ -147,7 +146,7 @@
   <!-- PRINCIPAL'S WELCOME -->
   <section class="section welcome">
     <div class="container welcome-grid">
-      <div class="welcome-media reveal">
+      <div class="welcome-media" data-reveal>
         <div class="photo-frame" style="aspect-ratio: 4 / 5;">
           <picture>
             <source type="image/avif" srcset="assets/photos/school-portrait-640.avif 640w" sizes="(min-width: 900px) 30vw, 60vw">
@@ -160,7 +159,7 @@
           <span>Principal &amp; Co-founder</span>
         </div>
       </div>
-      <div class="welcome-body reveal">
+      <div class="welcome-body" data-reveal style="--i: 1">
         <span class="eyebrow" data-i18n="principal.tag">From the Principal's Desk</span>
         <h2 data-i18n="principal.title">A Warm Welcome to Gyan Niketan</h2>
         <p data-i18n="principal.p1">For over two decades, Gyan Niketan has been a second home to the children of Badan Nagar and surrounding villages. We believe every child carries a unique spark — our role is to nurture it with knowledge, discipline and kindness.</p>
@@ -173,41 +172,86 @@
     </div>
   </section>
 
-  <!-- SCHOOL LIFE -->
-  <section class="section campus">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow" data-i18n="campus.tag">School Life</span>
-          <h2 data-i18n="campus.title">The School, in Its Own Pictures</h2>
-        </div>
-        <p class="section-sub" data-i18n="campus.sub">No stock photography — these are photographs of Gyan Niketan: the building on an ordinary school morning, the SEE batch of 2082, and our dancers at the inter-school championship.</p>
+  <!-- =========================================================
+       THE SCROLL MOMENT
+       Vertical scroll slides four frames of the school sideways
+       while this stage is pinned. The frame nearest the focus line
+       is full size; the rest dim and shrink by distance.
+       Length: ~88svh of scroll per frame.
+       ========================================================= -->
+  <section class="stage" id="school-life" style="height: 340svh" aria-labelledby="reel-title">
+    <div class="stage__pin reel">
+      <div class="reel__intro">
+        <p class="eyebrow" data-i18n="campus.tag">School Life</p>
+        <h2 id="reel-title" data-i18n="campus.title">The school, in its own pictures</h2>
+        <p class="reel__sub" data-i18n="campus.sub">No stock photography — these are photographs of Gyan Niketan: the building on an ordinary school morning, the SEE batch of 2082, and our dancers at the inter-school championship.</p>
+        <p class="reel__count" aria-hidden="true">
+          <span class="now">01</span> / 04
+          <span class="bar"><span></span></span>
+        </p>
       </div>
-      <div class="campus-grid">
-        <figure class="campus-item campus-item--tall reveal">
-          <picture>
-            <source type="image/avif" srcset="assets/photos/dance-640.avif 640w, assets/photos/dance-780.avif 780w" sizes="(min-width: 760px) 30vw, 100vw">
-            <source type="image/webp" srcset="assets/photos/dance-640.webp 640w, assets/photos/dance-780.webp 780w" sizes="(min-width: 760px) 30vw, 100vw">
-            <img src="assets/photos/dance.jpg" alt="Five Gyan Niketan students in Newari dance costume with silver jewellery at the inter-school championship" width="780" height="1040" loading="lazy" decoding="async">
-          </picture>
-          <figcaption data-i18n="campus.c1">Dance champions, 2082</figcaption>
-        </figure>
-        <figure class="campus-item reveal">
-          <picture>
-            <source type="image/avif" srcset="assets/photos/batch-640.avif 640w, assets/photos/batch-1000.avif 1000w" sizes="(min-width: 760px) 34vw, 100vw">
-            <source type="image/webp" srcset="assets/photos/batch-640.webp 640w, assets/photos/batch-1000.webp 1000w" sizes="(min-width: 760px) 34vw, 100vw">
-            <img src="assets/photos/batch.jpg" alt="The SEE Batch 2082 with their teachers, seated in front of the school building" width="1000" height="800" loading="lazy" decoding="async">
-          </picture>
-          <figcaption data-i18n="campus.c2">The SEE batch of 2082</figcaption>
-        </figure>
-        <figure class="campus-item campus-item--wide reveal">
-          <picture>
-            <source type="image/avif" srcset="assets/photos/school-detail-640.avif 640w, assets/photos/school-detail-1000.avif 1000w" sizes="(min-width: 760px) 30vw, 100vw">
-            <source type="image/webp" srcset="assets/photos/school-detail-640.webp 640w, assets/photos/school-detail-1000.webp 1000w" sizes="(min-width: 760px) 30vw, 100vw">
-            <img src="assets/photos/school-detail.jpg" alt="Students standing along the balconies of the main building during the morning assembly" width="1000" height="630" loading="lazy" decoding="async">
-          </picture>
-          <figcaption data-i18n="campus.c3">Morning assembly</figcaption>
-        </figure>
+
+      <div class="reel__scrim" aria-hidden="true"></div>
+
+      <div class="reel__viewport">
+        <ol class="reel__track">
+          <li class="reel__card" style="--ar: 1.538">
+            <figure>
+              <div class="reel__frame">
+                <picture>
+                  <source type="image/avif" srcset="assets/photos/school-640.avif 640w, assets/photos/school-1024.avif 1024w">
+                  <source type="image/webp" srcset="assets/photos/school-640.webp 640w, assets/photos/school-1024.webp 1024w">
+                  <img src="assets/photos/school.jpg" alt="The yellow three-storey school building on a bright morning, students along every balcony" width="1280" height="832" loading="lazy" decoding="async">
+                </picture>
+              </div>
+              <figcaption><b>01</b> <span data-i18n="campus.c3">Morning assembly</span></figcaption>
+            </figure>
+          </li>
+          <li class="reel__card" style="--ar: 1.587">
+            <figure>
+              <div class="reel__frame">
+                <picture>
+                  <source type="image/avif" srcset="assets/photos/school-detail-640.avif 640w, assets/photos/school-detail-1000.avif 1000w">
+                  <source type="image/webp" srcset="assets/photos/school-detail-640.webp 640w, assets/photos/school-detail-1000.webp 1000w">
+                  <img src="assets/photos/school-detail.jpg" alt="Students standing along the balconies of the main building during assembly" width="1000" height="630" loading="lazy" decoding="async">
+                </picture>
+              </div>
+              <figcaption><b>02</b> <span data-i18n="campus.c4">The balconies at 9 a.m.</span></figcaption>
+            </figure>
+          </li>
+          <li class="reel__card" style="--ar: 1.25">
+            <figure>
+              <div class="reel__frame">
+                <picture>
+                  <source type="image/avif" srcset="assets/photos/batch-640.avif 640w, assets/photos/batch-1000.avif 1000w">
+                  <source type="image/webp" srcset="assets/photos/batch-640.webp 640w, assets/photos/batch-1000.webp 1000w">
+                  <img src="assets/photos/batch.jpg" alt="The SEE Batch 2082 with their teachers, seated in front of the school building" width="1000" height="800" loading="lazy" decoding="async">
+                </picture>
+              </div>
+              <figcaption><b>03</b> <span data-i18n="campus.c2">The SEE batch of 2082</span></figcaption>
+            </figure>
+          </li>
+          <li class="reel__card" style="--ar: 0.75">
+            <figure>
+              <div class="reel__frame">
+                <picture>
+                  <source type="image/avif" srcset="assets/photos/dance-640.avif 640w, assets/photos/dance-780.avif 780w">
+                  <source type="image/webp" srcset="assets/photos/dance-640.webp 640w, assets/photos/dance-780.webp 780w">
+                  <img src="assets/photos/dance.jpg" alt="Five Gyan Niketan students in Newari dance costume with silver jewellery at the inter-school championship" width="780" height="1040" loading="lazy" decoding="async">
+                </picture>
+              </div>
+              <figcaption><b>04</b> <span data-i18n="campus.c1">Dance champions, 2082</span></figcaption>
+            </figure>
+          </li>
+
+          <li class="reel__card reel__card--end">
+            <a class="reel__end" href="gallery.html">
+              <span class="reel__end-mono" data-i18n="reel.more">Continue</span>
+              <span class="reel__end-title" data-i18n="reel.moretitle">Twenty more photographs from the campus</span>
+              <span class="reel__end-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+          </li>
+        </ol>
       </div>
     </div>
   </section>
@@ -242,6 +286,11 @@
     </div>
   </section>
 
+  <!-- ---------- the measured wordmark ---------- -->
+  <div class="wordmark" aria-hidden="true">
+    <div class="container"><span>Gyan <em>Niketan</em></span></div>
+  </div>
+
   <!-- NOTICE BOARD PREVIEW -->
   <section class="section section-alt notices-preview">
     <div class="container">
@@ -267,32 +316,32 @@
         <p class="section-sub" data-i18n="features.sub">A complete learning environment — academics, activities and care.</p>
       </div>
       <div class="feature-grid">
-        <article class="feature-card reveal">
+        <article class="feature-card" data-reveal style="--i: 0">
           <span class="feature-icon"><svg class="ic"><use href="#i-book"/></svg></span>
           <h3 data-i18n="features.f1.t">English Medium Curriculum</h3>
           <p data-i18n="features.f1.d">NEB-aligned syllabus taught entirely in English, with strong foundations in Maths, Science and language.</p>
         </article>
-        <article class="feature-card reveal">
+        <article class="feature-card" data-reveal style="--i: 1">
           <span class="feature-icon"><svg class="ic"><use href="#i-flask"/></svg></span>
           <h3 data-i18n="features.f2.t">Science &amp; Computer Labs</h3>
           <p data-i18n="features.f2.d">Fully equipped physics, chemistry, biology and computer labs for hands-on practical learning.</p>
         </article>
-        <article class="feature-card reveal">
+        <article class="feature-card" data-reveal style="--i: 2">
           <span class="feature-icon"><svg class="ic"><use href="#i-trophy"/></svg></span>
           <h3 data-i18n="features.f3.t">Sports &amp; Extracurriculars</h3>
           <p data-i18n="features.f3.d">Football, volleyball, athletics, music, dance and debate — because growth happens outside books too.</p>
         </article>
-        <article class="feature-card reveal">
+        <article class="feature-card" data-reveal style="--i: 3">
           <span class="feature-icon"><svg class="ic"><use href="#i-bus"/></svg></span>
           <h3 data-i18n="features.f4.t">Transportation / Bus Service</h3>
           <p data-i18n="features.f4.d">Safe, supervised school bus routes covering Badan Nagar, Jeetpur and nearby areas.</p>
         </article>
-        <article class="feature-card reveal">
+        <article class="feature-card" data-reveal style="--i: 4">
           <span class="feature-icon"><svg class="ic"><use href="#i-shield"/></svg></span>
           <h3 data-i18n="features.f5.t">Safe &amp; Disciplined Environment</h3>
           <p data-i18n="features.f5.d">CCTV-monitored campus, trained staff and a clear code of conduct that keeps every child secure.</p>
         </article>
-        <article class="feature-card reveal">
+        <article class="feature-card" data-reveal style="--i: 5">
           <span class="feature-icon"><svg class="ic"><use href="#i-users"/></svg></span>
           <h3 data-i18n="features.f6.t">Small, Caring Class Sizes</h3>
           <p data-i18n="features.f6.d">Limited students per class so every learner receives personal attention and steady feedback.</p>
@@ -309,21 +358,21 @@
         <h2 data-i18n="testi.title">Trusted by Families Across Parsa</h2>
       </div>
       <div class="testi-grid">
-        <blockquote class="testi-card reveal">
+        <blockquote class="testi-card" data-reveal style="--i: 0">
           <p data-i18n="testi.t1.q">"My daughter joined in Nursery and is now in Class 8. The teachers here genuinely care — they call us if she misses even one day. That trust is priceless."</p>
           <footer>
             <strong data-i18n="testi.t1.n">Sunita Devi Yadav</strong>
             <span data-i18n="testi.t1.r">Parent, Class 8</span>
           </footer>
         </blockquote>
-        <blockquote class="testi-card reveal">
+        <blockquote class="testi-card" data-reveal style="--i: 1">
           <p data-i18n="testi.t2.q">"The science labs and computer classes gave my son confidence I never had at his age. He now wants to become an engineer."</p>
           <footer>
             <strong data-i18n="testi.t2.n">Rajesh Kumar Sah</strong>
             <span data-i18n="testi.t2.r">Parent, Class 10</span>
           </footer>
         </blockquote>
-        <blockquote class="testi-card reveal">
+        <blockquote class="testi-card" data-reveal style="--i: 2">
           <p data-i18n="testi.t3.q">"Discipline, cleanliness and regular notices — as a working mother, I always know what is happening at school."</p>
           <footer>
             <strong data-i18n="testi.t3.n">Anita Chaudhary</strong>

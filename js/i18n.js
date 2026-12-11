@@ -56,6 +56,11 @@ const TRANSLATIONS = {
     'hero.p1': 'NEB-aligned curriculum',
     'hero.p2': 'Experienced, caring teachers',
     'hero.p3': 'Safe, disciplined campus',
+    'hero.scroll': 'Scroll to meet the school',
+    'hero.est': 'EST. 2055 B.S.',
+    'reel.more': 'Continue',
+    'reel.moretitle': 'Twenty more photographs from the campus',
+    'campus.c4': 'The balconies at 9 a.m.',
 
     /* home — stats */
     'stats.success': 'SEE Success Rate',
@@ -385,6 +390,11 @@ const TRANSLATIONS = {
     'hero.p1': 'NEB अनुरूप पाठ्यक्रम',
     'hero.p2': 'अनुभवी र मायालु शिक्षक',
     'hero.p3': 'सुरक्षित र अनुशासित क्याम्पस',
+    'hero.scroll': 'स्क्रोल गर्नुहोस् — विद्यालयलाई चिन्नुहोस्',
+    'hero.est': 'स्थापना २०५५ साल',
+    'reel.more': 'अझै हेर्नुहोस्',
+    'reel.moretitle': 'क्याम्पसका थप बीस तस्बिरहरू',
+    'campus.c4': 'बिहान ९ बजेका बाल्कनीहरू',
 
     'stats.success': 'SEE उत्तीर्ण दर',
     'stats.students': 'भर्ना भएका विद्यार्थी',
