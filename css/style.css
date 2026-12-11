@@ -4520,11 +4520,11 @@ h1 em, h2 em {
   .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* the spread: a taller left plate, a wider right one, offset downward */
-  .gallery-grid .gallery-item:nth-child(odd) .gallery-thumb { aspect-ratio: 4 / 5; }
+  .gallery-grid .gallery-item:nth-child(odd) .gallery-thumb { aspect-ratio: 3 / 4; }
 
 .gallery-grid .gallery-item:nth-child(even) { margin-top: clamp(28px, 5vw, 76px); }
 
-.gallery-grid .gallery-item:nth-child(even) .gallery-thumb { aspect-ratio: 4 / 3.4; }
+.gallery-grid .gallery-item:nth-child(even) .gallery-thumb { aspect-ratio: 1400 / 990; }
 }
 
 /* the filter row: chips at 2px radius, mono, one active */
