@@ -320,21 +320,20 @@ h1 em, h2 em {
   background: rgba(242, 248, 255, .96);
   box-shadow: 0 14px 30px -28px rgba(8, 21, 46, .9);
 }/* a one-pixel gradient rule along the bottom edge of the bar */
-.site-header::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: -1px;
-  height: 1px;
-  background: var(--grad-line);
-  opacity: .55;
-}.topbar {
-  background: var(--grad-band);
-  color: rgba(242, 248, 255, .8);
+/* the header's edge is its 1px border-bottom; no gradient hairline. *//* The utility strip sits above the hero. It stays a flat, very dark
+   ground so the hero's gradient is the first thing the page says; a
+   gradient here competed with it. */
+.topbar {
+  background: var(--stop-night);
+  color: rgba(242, 248, 255, .62);
   font-family: var(--font-mono);
-  font-size: .68rem;
-  letter-spacing: .1em;
+  font-size: .62rem;
+  letter-spacing: .12em;
   text-transform: uppercase;
-}.topbar-inner {
+  border-bottom: 1px solid rgba(242, 248, 255, .07);
+}
+.topbar-inner { min-height: 30px; gap: clamp(12px, 2.4vw, 24px); }
+.topbar-admin { color: var(--ice-300) !important; }.topbar-inner {
   display: flex;
   align-items: center;
   gap: 22px;
@@ -394,16 +393,7 @@ h1 em, h2 em {
   text-transform: uppercase;
   color: var(--ink);
   padding: 8px 0;
-}.nav-list > li > a::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 2px;
-  background: var(--grad-accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur) var(--ease-out);
-}.nav-list > li > a:hover::after { transform: scaleX(1); }.nav-list > li > a.is-active { color: var(--coral-700); }.nav-list > li > a.is-active::after { transform: scaleX(1); }.nav-cta-mobile {
+}/* the nav underline (1px coral) is defined in section 48. */.nav-cta-mobile {
   display: none;
   font-family: var(--font-head);
   font-weight: 600;
@@ -1599,27 +1589,11 @@ h1 em, h2 em {
 .gn-lb-prev .ic,
 .gn-lb-next .ic { font-size: 1.4rem; }@media (max-width: 640px) {
   .gn-lb-prev, .gn-lb-next { width: 38px; height: 38px; }.gn-lb-prev { left: 10px; }.gn-lb-next { right: 10px; }.gn-lb-close { top: 10px; right: 10px; width: 38px; height: 38px; }.gn-lb-image-wrap { padding: 5px; }.gn-modal-content { padding: 18px; }.letterhead-head { grid-template-columns: 64px 1fr 64px; gap: 10px; }.letterhead-logo { width: 60px; height: 60px; }.letterhead-school h1 { font-size: 1.05rem; }.letterhead-sign { margin-top: 3rem; padding-right: 0; }}/* =========================================================
-   24. FOOTER
+   24. FOOTER  (ground, spacing and bottom bar: section 41)
    ========================================================= */
-.site-footer {
-  position: relative;
-  background-image: var(--grad-footer);
-  color: rgba(242, 248, 255, .74);
-  padding: clamp(40px, 5.4vw, 72px) 0 0;
-  font-size: .93rem;
-}/* the footer opens with the palette itself, as a rule */
-.site-footer::before {
-  content: "";
-  display: block;
-  height: 4px;
-  background: var(--grad-accent);
-  margin-bottom: clamp(30px, 4vw, 52px);
-}.footer-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(24px, 3vw, 44px);
-  padding-bottom: clamp(28px, 3.6vw, 48px);
-}.brand-footer { display: inline-flex; align-items: center; gap: 12px; }.brand-footer .brand-logo { width: 46px; height: 46px; }.brand-footer .brand-text strong { color: var(--cream); }.brand-footer .brand-text small { color: rgba(242, 248, 255, .5); }.footer-col h3, .footer-col h4 {
+/* The footer used to open with a 4px gradient bar. A gradient that thin
+   renders as a pastel smear; the footer now starts at its own edge. */
+.brand-footer { display: inline-flex; align-items: center; gap: 12px; }.brand-footer .brand-logo { width: 46px; height: 46px; }.brand-footer .brand-text strong { color: var(--cream); }.brand-footer .brand-text small { color: rgba(242, 248, 255, .5); }.footer-col h3, .footer-col h4 {
   font-family: var(--font-mono);
   font-size: .62rem;
   font-weight: 700;
@@ -2695,6 +2669,42 @@ h1 em, h2 em {
   background: var(--stop-night);
   color: rgba(242, 248, 255, .6);
   border-top: 1px solid rgba(242, 248, 255, .09);
+  padding: clamp(48px, 6vw, 84px) 0 0;
+  font-size: .93rem;
+  overflow: hidden;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.8rem, 3vw, 2.8rem);
+  padding-bottom: clamp(2.4rem, 4vw, 3.6rem);
+}
+@media (min-width: 760px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    gap: clamp(1.6rem, 2.6vw, 3rem);
+  }
+}
+.footer-bottom {
+  border-top: 1px solid rgba(242, 248, 255, .09);
+  padding: clamp(1.1rem, 1.8vw, 1.6rem) 0;
+}
+.footer-bottom-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem 1.6rem;
+  font-family: var(--font-mono);
+  font-size: .6rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(242, 248, 255, .38);
+}
+.footer-bottom-inner a { color: rgba(242, 248, 255, .5); }
+.footer-bottom-inner a:hover { color: var(--coral); }
+@media (hover: hover) {
+  .socials a:hover { transform: translateY(-2px); }
 }.site-footer h3, .site-footer h4 {
   color: var(--frost);
   font-family: var(--font-mono);
