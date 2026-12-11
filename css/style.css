@@ -4072,3 +4072,94 @@ strong { font-weight: 600; }
   .hero-title { font-size: clamp(4.2rem, 5.6vw, 6.5rem); }
   .hero-copy, .hero-foot { padding-left: clamp(24px, 5vw, 64px); padding-right: clamp(24px, 5vw, 64px); }
 }
+
+/* =========================================================
+   48. HEADER — a thin, quiet bar. Mono nav at 500, a solid
+   one-pixel coral underline (gradients smudge at this size),
+   and the wordmark at 600 rather than 700.
+   ========================================================= */
+.header-inner { min-height: var(--header-h); padding: 8px 0; }
+
+.brand-text strong {
+  font-weight: 600;
+  font-size: 1.04rem;
+  letter-spacing: -.03em;
+}
+.brand-text small { font-size: .54rem; letter-spacing: .15em; }
+
+.nav-list { gap: clamp(12px, 1.7vw, 26px); }
+.nav-list > li > a {
+  font-weight: 500;
+  font-size: .68rem;
+  letter-spacing: .13em;
+  padding: 10px 0;
+  color: var(--gray-700);
+  transition: color .2s ease;
+}
+.nav-list > li > a::after {
+  height: 1px;
+  background: var(--coral-700);
+  bottom: 2px;
+  transition: transform .3s var(--ease-house);
+}
+.nav-list > li > a:hover { color: var(--ink); }
+.nav-list > li > a.is-active { color: var(--ink); }
+.nav-list > li > a.is-active::after { transform: scaleX(1); }
+
+.nav-cta-mobile {
+  background: var(--coral);
+  color: var(--midnight);
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+}
+
+/* the reading-progress hairline: coral, 2px, no gradient */
+.scroll-progress {
+  height: 2px;
+  background: var(--coral);
+  transition: opacity .3s ease;
+}
+
+/* the language switch reads as a control, not a link */
+.lang-toggle {
+  font-family: var(--font-mono);
+  font-size: .64rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--gray-700);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  padding: 7px 12px;
+  transition: border-color .2s ease, color .2s ease, background-color .2s ease;
+}
+.lang-toggle:hover { border-color: var(--ink); color: var(--ink); background: var(--white); }
+
+/* sticky shrink: only the shadow-free border changes */
+.site-header.is-stuck {
+  background: rgba(244, 248, 253, .94);
+  border-bottom-color: var(--line-strong);
+  box-shadow: none;
+}
+
+/* =========================================================
+   49. HEADER FIT
+   The header carries a wordmark, eight mono links, a language
+   switch and a CTA. That demand exceeds the viewport between
+   roughly 980 and 1090px, which used to push the CTA into
+   overflow. Rather than widen the mobile breakpoint, the bar
+   sheds weight in order: first the CTA, then the sub-line,
+   then the link tracking — so it stays one clean row down to
+   the point where the drawer takes over.
+   ========================================================= */
+@media (min-width: 980px) and (max-width: 1149px) {
+  .header-cta { display: none !important; }
+  .brand-text small { display: none; }
+  .nav-list { gap: 13px; }
+  .nav-list > li > a { font-size: .63rem; letter-spacing: .08em; }
+  .header-inner { gap: 12px; }
+}
+@media (min-width: 1150px) and (max-width: 1249px) {
+  .nav-list > li > a { font-size: .64rem; letter-spacing: .09em; }
+  .nav-list { gap: 15px; }
+  .header-inner { gap: 16px; }
+}
