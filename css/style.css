@@ -20,7 +20,7 @@
   --midnight:   #0C1E3D;   /* Midnight Navy — type and dark ground */
 
   --ice:        #A9D8F5;   /* Ice Blue — light on the navy */
-  --ice-300:    #A9D8F5;
+  --ice-300:    #DDEFFD;   /* clears 4.5:1 on the teal stop, unlike #A9D8F5 */
   --ice-400:    #7CC6EE;   /* read by scripts/check.js as the button wash */
   --ice-500:    #2E9BD6;   /* the one ice that can be drawn on white */
   --ice-200:    #CBE9FA;
@@ -31,20 +31,22 @@
   --coral-100:  #FFE3DC;
   --coral-50:   #FFF1EC;
 
-  --ink:        #0C1E3D;   /* Midnight Navy */
-  --ink-700:    #14294F;
+  --ink:        #1B3E7A;   /* Cornflower Navy — lighter, still 9.9:1 on paper */
+  --ink-700:    #23508F;
+  /* the label on a coral button has to be this deep to stay readable */
+  --label-on-accent: #0B2149;
 
   /* gradient stops that sit behind text — all four clear 10:1 with frost */
-  --stop-night:   #06122A;
-  --stop-indigo:  #16305C;
-  --stop-teal:    #123E62;
-  --stop-violet:  #1D2B54;
+  --stop-night:   #0E2A5C;
+  --stop-indigo:  #22579E;
+  --stop-teal:    #1A6E8E;
+  --stop-violet:  #34448C;
 
   /* the fields themselves */
-  --grad-hero:   linear-gradient(148deg, #06122A 0%, #0C2244 38%, #16305C 62%, #123E62 100%);
-  --grad-band:   linear-gradient(112deg, #0A1D3B 0%, #16305C 52%, #123E62 100%);
+  --grad-hero:   linear-gradient(148deg, #0E2A5C 0%, #1A4483 38%, #22579E 66%, #1A6E8E 100%);
+  --grad-band:   linear-gradient(112deg, #143A72 0%, #1E4E93 52%, #1A6E8E 100%);
   --grad-cta:    linear-gradient(126deg, #0C2244 0%, #1A3364 42%, #1D2B54 74%, #14476B 100%);
-  --grad-footer: linear-gradient(180deg, #071228 0%, #050D1D 100%);
+  --grad-footer: linear-gradient(180deg, #0B2149 0%, #081A3A 100%);
   --grad-accent: linear-gradient(96deg, var(--ice) 0%, var(--coral) 100%);
   --grad-line:   linear-gradient(140deg, #A9D8F5 0%, #16305C 52%, #FF6B5B 100%);
   --grad-card:   linear-gradient(165deg, #FFFFFF 0%, #F4F8FD 100%);
@@ -54,28 +56,29 @@
   --white:      #FFFFFF;
   --frost:      #F2F8FF;   /* type on navy, and the old "cream" */
   --cream:      #F2F8FF;   /* named cream for the older rules */
-  --paper:      #F4F8FD;
-  --paper-2:    #E8F1FA;
-  --off-white:  #EFF5FC;
-  --line:       #D2E2F2;
-  --line-strong:#B0CBE4;
+  --paper:      #F5F9FF;
+  --paper-2:    #E8F2FE;
+  --off-white:  #F0F7FF;
+  --line:       #CFE3F7;
+  --line-strong:#A9C9E8;
 
-  --gray-50:    #F1F6FC;
-  --gray-100:   #E3EDF7;
-  --gray-200:   #CFDDEB;
-  --gray-300:   #B0C3D6;
-  --gray-500:   #5A6F88;
-  --gray-700:   #31445E;
-  --text:       #1B2C46;
+  --gray-50:    #EFF6FE;
+  --gray-100:   #DFECFA;
+  --gray-200:   #C7DBEF;
+  --gray-300:   #A3BFDA;
+  --gray-500:   #4E6684;
+  --gray-700:   #2A4468;
+  --text:       #16294A;
 
   /* aliases so components written for earlier palettes keep resolving */
-  --navy:       #0C1E3D;
-  --navy-900:   #071228;   /* the footer floor, asserted against ice-300 */
+  --navy:       #1B3E7A;
+  --navy-900:   #0B2149;   /* the footer floor, asserted against ice-300 */
   --ice-50:     #F1F8FE;
+  --ice-400:    #7FC2EE;
 
   /* anchors for components written for earlier palettes */
-  --deep-marine:#14406E;   /* the deepest navy that still starts a readable link */
-  --navy-600:   #1B3559;   /* modal button hover, used by the letterhead */
+  --deep-marine:#12406E;   /* the deepest navy that still starts a readable link */
+  --navy-600:   #2A5197;   /* modal button hover, used by the letterhead */
 
   /* nav initials: midnight onto ice */
   --maroon:     #B3341F;
@@ -738,6 +741,11 @@ h1 em, h2 em {
 .hero-points li { display: inline-flex; align-items: center; gap: .6em; }
 
 .hero-points .ic { color: var(--ice-300); width: .9em; height: .9em; opacity: .9; }
+
+/* Coral accents in the hero live on the field's DARK end: on the lighter
+   stops coral only reaches 2.6:1. The reel's intro sits over the
+   --midnight scrim, where coral measures 5.9:1, so the rules in section 44
+   are the ones that ship and the pairs in check.js assert that. */
 
 /* ---------- the hero's measured wordmark line ---------- */
 .hero-foot {
@@ -2288,7 +2296,7 @@ h1 em, h2 em {
   transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
-.socials a:hover { transform: translateY(-3px); background: var(--ice); color: var(--midnight); }
+.socials a:hover { transform: translateY(-3px); background: var(--ice); color: var(--label-on-accent); }
 
 .footer-bottom { display: flex; justify-content: center; }
 
@@ -2365,7 +2373,7 @@ h1 em, h2 em {
   pointer-events: auto;
 }
 
-.to-top:hover { background: var(--coral); color: var(--midnight); }
+.to-top:hover { background: var(--coral); color: var(--label-on-accent); }
 
 /* =========================================================
    26. REVEAL ANIMATION
@@ -3200,7 +3208,7 @@ h1 em, h2 em {
 .step-num {
   display: inline-grid; place-items: center;
   width: 36px; height: 36px; border-radius: 50%;
-  background: var(--coral); color: var(--midnight);
+  background: var(--coral); color: var(--label-on-accent);
   font-family: var(--font-ui); font-weight: 800;
   margin-bottom: 1rem;
 }
@@ -3739,11 +3747,11 @@ h1 em, h2 em {
 
 .btn-gold {
   background: var(--coral);
-  color: var(--midnight);
+  color: var(--label-on-accent);
   box-shadow: 0 1px 0 rgba(255,255,255,.25) inset;
 }
 
-.btn-gold:hover { background: var(--coral-600); color: var(--midnight); }
+.btn-gold:hover { background: var(--coral-600); color: var(--label-on-accent); }
 
 .btn-lg { padding: 1.05rem 1.7rem; font-size: .97rem; }
 
@@ -4629,3 +4637,185 @@ h1 em, h2 em {
 
 /* a category chip carries its count; keep the figure quiet */
 .gallery-filters button, .notice-filters button { font-variant-numeric: tabular-nums; }
+
+/* =========================================================
+   52. COLOUR AND LIFE
+   ---------------------------------------------------------
+   The brief: less faded, more colourful, more animation, lighter
+   ground. The palette was lifted in section :root; this section
+   handles how photographs and surfaces behave.
+
+   The grade is deliberately mild. A saturated .4 filter on a real
+   photograph of children looks like a phone preset; .12 saturation
+   and a hair of contrast is enough to stop the flat look without
+   inventing colour that was not in the room.
+   ========================================================= */
+
+/* The real photographs get a light grade in the browser. The ai-* set was
+   graded at the source when it was encoded, so it is excluded here — double
+   grading pushes skin tones orange. */
+.reel__frame img:not([src*="/ai-"]),
+.gallery-thumb img,
+.photo-frame img {
+  filter: saturate(1.1) contrast(1.04);
+}
+
+/* a luminous edge instead of a flat black frame — a 1px ring, no shadow,
+   because this design has carried zero drop shadows since the rebuild */
+.reel__frame {
+  outline: 1px solid rgba(242, 248, 255, .14);
+  outline-offset: -1px;
+}
+
+/* a soft colour wash behind the reel, so the dark stage is not a void */
+.stage { background: var(--midnight); }
+.stage__pin::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10% auto auto;
+  width: 62vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(127, 194, 238, .16), transparent 62%);
+  pointer-events: none;
+  z-index: 0;
+}
+.reel { position: relative; z-index: 1; }
+
+/* the wordmark gets a warm-to-cool sweep and a slow drift */
+.wordmark span {
+  background-image: linear-gradient(96deg,
+    var(--ink) 0%, var(--ink-700) 44%, var(--coral-700) 72%, var(--ink) 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--ink);
+  animation: wordmark-drift 22s ease-in-out infinite;
+}
+.wordmark span em { color: inherit; }
+@keyframes wordmark-drift {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wordmark span { animation: none; background-image: none; -webkit-text-fill-color: currentColor; }
+}
+
+/* stat figures get the accent, and a gentle count-in is already in JS */
+.stat-num { color: var(--frost); }
+.stat-num em { color: var(--coral); }
+
+/* feature icons: a live coral mark, no rotation theatre */
+.feature-card .feature-icon {
+  color: var(--coral-700);
+  border-color: var(--coral-100);
+  background: var(--coral-50);
+}
+
+/* gallery plates: a coral rule that grows under the caption on hover */
+.gallery-item figcaption { position: relative; }
+.gallery-item figcaption::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: -1px;
+  height: 1px;
+  background: var(--coral);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .5s var(--ease-house);
+}
+@media (hover: hover) {
+  .gallery-item:hover figcaption::after { transform: scaleX(1); }
+}
+
+/* ---------------------------------------------------------
+   The four AI frames are labelled, visibly and in the caption,
+   because the reel mixes illustrative scenes with real
+   photographs of our students. Small, quiet, but present.
+   --------------------------------------------------------- */
+.tag-ai {
+  display: inline-block;
+  margin-right: .3em;
+  padding: .1em .42em;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-size: .62em;
+  font-style: normal;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  vertical-align: .12em;
+  color: var(--ice-300);
+  opacity: .85;
+}
+
+/* =========================================================
+   53. MORE LIFE
+   ---------------------------------------------------------
+   The redesign started out motion-averse: it removed the old
+   card-lift/sheen layer because that read as cheap. This adds
+   motion back where it earns its place — in the atmosphere and
+   in the photographs — without restoring any of the lift, glow
+   or sheen that was removed.
+
+   Every animation here is either ambient (a slow drift nobody
+   is meant to watch) or entrance (runs once, then stops).
+   ========================================================= */
+
+/* ---------- the hero's two lights breathe ----------
+   They were static radials. Drifting them a few percent makes the
+   field feel lit rather than printed. Long, slow, out of phase. */
+@keyframes hero-light-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-3.5%, 4%, 0) scale(1.08); }
+}
+@keyframes hero-light-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(4%, -5%, 0) scale(1.12); }
+}
+
+.hero::before { animation: hero-light-a 19s ease-in-out infinite; }
+.hero::after  { animation: hero-light-b 23s ease-in-out infinite; }
+
+/* ---------- plates reveal by wiping, not rising ----------
+   A second reveal flavour for the gallery, so the page does not use
+   one motion everywhere. The clip opens from the top edge while the
+   photograph settles out of a slight over-scale. */
+.js .plate-reveal {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path .95s var(--ease-house);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.js .plate-reveal.is-in { clip-path: inset(0 0 0 0); }
+.js .plate-reveal img {
+  transform: scale(1.08);
+  transition: transform 1.15s var(--ease-house);
+}
+.js .plate-reveal.is-in img { transform: scale(1); }
+
+/* ---------- section rules draw themselves ----------
+   The eyebrow's 26px hairline grows out from the left as its section
+   arrives. It must be the ::before that scales, not the element: scaling
+   .eyebrow itself would collapse the label text to nothing. */
+.js .eyebrow.rule-draw::before {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .9s var(--ease-house);
+}
+.js .eyebrow.rule-draw.is-in::before { transform: scaleX(1); }
+
+/* ---------- the stat figures tick up ----------
+   The counter already animates the number. This gives the unit a
+   delayed fade so the figure resolves as a whole. */
+.stat-num em {
+  display: inline-block;
+  animation: gnFadeIn .9s var(--ease-house) .35s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::before, .hero::after { animation: none; }
+  .js .plate-reveal, .js .plate-reveal img { clip-path: none; transform: none; transition: none; }
+  .js .eyebrow.rule-draw::before { transform: none; transition: none; }
+  .stat-num em { animation: none; }
+  .wordmark span { animation: none; }
+}

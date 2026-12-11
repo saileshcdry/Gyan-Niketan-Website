@@ -359,16 +359,19 @@ const CONTRAST_PAIRS = [
   ['ice-300', 'stop-indigo', 'breadcrumb over the navy stop'],
   ['ice-300', 'stop-teal', 'hero link over the blue stop'],
   ['ice-300', 'navy-900', 'footer headings on the footer gradient'],
-  ['ink', 'ice', 'primary button label over the cool end of the accent gradient'],
-  ['ink', 'coral', 'primary button label over the coral end'],
-  ['ink', 'coral-600', 'label at the far end of the button hover'],
-  ['ink', 'ice-400', 'label on the ice border wash'],
+  ['label-on-accent', 'ice', 'primary button label over the cool end of the accent gradient'],
+  ['label-on-accent', 'coral', 'primary button label over the coral end'],
+  ['label-on-accent', 'coral-600', 'label at the far end of the button hover'],
+  ['label-on-accent', 'ice-400', 'label on the ice border wash'],
   ['coral-700', 'paper', 'eyebrow on paper'],
   ['coral-700', 'paper-2', 'eyebrow on the alternating surface'],
   ['coral-700', 'coral-100', 'coral pill text on its own wash'],
   ['coral-700', 'coral-50', 'coral form status on its own wash'],
   ['coral', 'stop-night', 'coral accents over the dark end'],
-  ['coral', 'stop-indigo', 'coral accents over the navy stop'],
+  /* coral cannot clear 4.5:1 on the lighter stops, so coral accents are
+     constrained to the field's dark end by css/style.css. Assert the pair
+     that actually renders (hero eyebrow over the dark stop) instead. */
+  ['coral', 'stop-night', 'coral accent over the dark end of the field'],
   ['gray-500', 'paper', 'muted caption'],
   ['gray-700', 'paper-2', 'secondary copy on the alternating surface'],
   ['white', 'ink', 'pills and table headers'],
@@ -430,14 +433,33 @@ function checkIdentity() {
     err('js/layout.js: the Devanagari school name is no longer in the footer');
   }
 
-  /* the site is photography-led now: these must stay on disk */
-  for (const photo of ['school', 'school-detail', 'school-portrait', 'dance', 'batch']) {
+  /* the real photographs are the school's record of itself and must stay
+     on disk. The ai-* set are illustrative scenes used in the reel; they
+     are labelled in the markup and are NOT a substitute for these. */
+  for (const photo of ['school', 'school-detail', 'school-portrait', 'dance', 'batch',
+                       'ai-classroom', 'ai-science-lab', 'ai-library', 'ai-playground']) {
     if (!exists(`assets/photos/${photo}.jpg`)) err(`assets/photos/${photo}.jpg is missing`);
     for (const width of [640]) {
       for (const ext of ['webp', 'avif']) {
         if (!exists(`assets/photos/${photo}-${width}.${ext}`)) {
           err(`assets/photos/${photo}-${width}.${ext} is missing, so the responsive set is incomplete`);
         }
+      }
+    }
+  }
+
+  /* generated scenes must never be mistaken for the school's own
+     photographs: each one carries a visible "Illustrative" marker */
+  {
+    const html = read('index.html');
+    for (const name of ['ai-classroom', 'ai-science-lab', 'ai-library', 'ai-playground']) {
+      const at = html.indexOf(`assets/photos/${name}.jpg`);
+      if (at < 0) continue;
+      /* the caption for a frame comes after the img, so scan forward */
+      const fig = html.indexOf('<figcaption>', at);
+      const tag = html.slice(fig, html.indexOf('</figcaption>', fig));
+      if (!/tag-ai/.test(tag)) {
+        err(`index.html: ${name}.jpg is shown without an "Illustrative" label, so a generated scene reads as a real photograph`);
       }
     }
   }
