@@ -190,8 +190,11 @@ function checkI18n() {
   for (const file of files) {
     const html = read(file);
     for (const m of html.matchAll(/data-i18n="([^"]+)"/g)) {
-      used.add(m[1]);
-      if (!en.has(m[1])) err(`${file}: data-i18n="${m[1]}" is not defined in js/i18n.js`);
+      /* a key may carry a "|serif" marker: i18n.js sets the value's last
+         word in the display serif. Validate the key itself. */
+      const key = m[1].replace(/\|serif$/, '');
+      used.add(key);
+      if (!en.has(key)) err(`${file}: data-i18n="${m[1]}" is not defined in js/i18n.js`);
     }
     for (const m of html.matchAll(/data-i18n-attr="([^"]+)"/g)) {
       m[1].split(',').forEach((pair) => {
@@ -411,7 +414,13 @@ function checkIdentity() {
   for (const symbol of ['i-lotus', 'i-flag-np', 'i-pin']) {
     if (!layoutJs.includes(`id="${symbol}"`)) err(`js/layout.js: icon symbol ${symbol} is missing`);
   }
-  for (const cls of ['.hero-kicker', '.hero-place', '.hero-figure', '.campus-grid']) {
+  /* The identity layer is the Devanagari lockup, the lotus mark, the
+     photographs and the classroom facts — not the particular grid they
+     used to sit in. The home hero was rebuilt around a type-led hero and
+     a pinned reel, so the guard checks for what must survive: the
+     lockup, the reel that now carries the photographs, and the
+     wordmark. */
+  for (const cls of ['.hero-kicker', '.hero-title', '.reel__card', '.wordmark']) {
     if (!css.includes(cls)) err(`css/style.css: ${cls} is missing from the identity layer`);
   }
   if (!/hero-kicker/.test(index) || !/[\u0900-\u097F]/.test(index)) {

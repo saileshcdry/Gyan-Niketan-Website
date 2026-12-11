@@ -2,7 +2,7 @@
 <html lang="en" data-lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -27,10 +27,9 @@
 <meta name="twitter:title" content="About Us | Gyan Niketan English Secondary School">
 <meta name="twitter:description" content="Learn about Gyan Niketan English Secondary School — our history, vision, mission and values in Badan Nagar, Parsa-32, Nepal.">
 <meta name="twitter:image" content="https://saileshcdry.github.io/Gyan-Niketan-Website/assets/photos/school.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" href="assets/fonts/manrope-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/manrope-400.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body data-page="about">
 
@@ -62,7 +61,7 @@
         <p data-i18n="about.history.p2">What started with two rented rooms and 42 students is today a full Nursery-to-Class-10 school with modern science and computer labs, a library, sports facilities and a dedicated team of over 45 teachers and staff.</p>
         <p data-i18n="about.history.p3">Our alumni are now doctors, engineers, teachers and entrepreneurs. But our proudest measure remains the trust that thousands of parents have placed in us, year after year.</p>
       </div>
-      <aside class="reveal">
+      <aside data-reveal>
         <div class="photo-frame" style="aspect-ratio: 4 / 3; max-width: 100%;">
           <picture>
             <source type="image/avif" srcset="assets/photos/school-portrait-640.avif 640w" sizes="(min-width: 900px) 34vw, 100vw">
@@ -78,12 +77,12 @@
   <section class="section section-alt">
     <div class="container">
       <div class="vm-grid">
-        <div class="vm-card is-vision reveal">
+        <div class="vm-card is-vision" data-reveal>
           <span class="eyebrow" data-i18n="about.vision.tag">Vision</span>
           <h2 data-i18n="about.vision.title">Our Vision</h2>
           <p data-i18n="about.vision.text">To be the most trusted English-medium school in the Parsa region — where every child is known by name, challenged to think, and guided to become a responsible, compassionate citizen.</p>
         </div>
-        <div class="vm-card is-mission reveal">
+        <div class="vm-card is-mission" data-reveal>
           <span class="eyebrow" data-i18n="about.mission.tag">Mission</span>
           <h2 data-i18n="about.mission.title">Our Mission</h2>
           <p data-i18n="about.mission.text">To deliver a rigorous, NEB-aligned curriculum in a safe and disciplined environment; to celebrate every child’s strengths; and to partner closely with parents at every step of their child’s journey.</p>
@@ -100,12 +99,12 @@
         <h2 data-i18n="about.values.title">What We Stand For</h2>
       </div>
       <div class="card-grid card-grid-3">
-        <article class="value-card reveal"><svg class="ic"><use href="#i-shield"/></svg><h3 data-i18n="about.values.v1.t">Discipline</h3><p data-i18n="about.values.v1.d">Punctuality, respect and consistency in everything we do.</p></article>
-        <article class="value-card reveal"><svg class="ic"><use href="#i-book"/></svg><h3 data-i18n="about.values.v2.t">Curiosity</h3><p data-i18n="about.values.v2.d">We encourage questions, experiments and independent thinking.</p></article>
-        <article class="value-card reveal"><svg class="ic"><use href="#i-users"/></svg><h3 data-i18n="about.values.v3.t">Compassion</h3><p data-i18n="about.values.v3.d">Kindness toward classmates, teachers and community.</p></article>
-        <article class="value-card reveal"><svg class="ic"><use href="#i-trophy"/></svg><h3 data-i18n="about.values.v4.t">Excellence</h3><p data-i18n="about.values.v4.d">We aim high and support every learner to reach their best.</p></article>
-        <article class="value-card reveal"><svg class="ic"><use href="#i-check"/></svg><h3 data-i18n="about.values.v5.t">Integrity</h3><p data-i18n="about.values.v5.d">Honesty and fairness in academics and daily life.</p></article>
-        <article class="value-card reveal"><svg class="ic"><use href="#i-globe"/></svg><h3 data-i18n="about.values.v6.t">Community</h3><p data-i18n="about.values.v6.d">We grow together — students, parents, teachers and neighbours.</p></article>
+        <article class="value-card" data-reveal><svg class="ic"><use href="#i-shield"/></svg><h3 data-i18n="about.values.v1.t">Discipline</h3><p data-i18n="about.values.v1.d">Punctuality, respect and consistency in everything we do.</p></article>
+        <article class="value-card" data-reveal><svg class="ic"><use href="#i-book"/></svg><h3 data-i18n="about.values.v2.t">Curiosity</h3><p data-i18n="about.values.v2.d">We encourage questions, experiments and independent thinking.</p></article>
+        <article class="value-card" data-reveal><svg class="ic"><use href="#i-users"/></svg><h3 data-i18n="about.values.v3.t">Compassion</h3><p data-i18n="about.values.v3.d">Kindness toward classmates, teachers and community.</p></article>
+        <article class="value-card" data-reveal><svg class="ic"><use href="#i-trophy"/></svg><h3 data-i18n="about.values.v4.t">Excellence</h3><p data-i18n="about.values.v4.d">We aim high and support every learner to reach their best.</p></article>
+        <article class="value-card" data-reveal><svg class="ic"><use href="#i-check"/></svg><h3 data-i18n="about.values.v5.t">Integrity</h3><p data-i18n="about.values.v5.d">Honesty and fairness in academics and daily life.</p></article>
+        <article class="value-card" data-reveal><svg class="ic"><use href="#i-globe"/></svg><h3 data-i18n="about.values.v6.t">Community</h3><p data-i18n="about.values.v6.d">We grow together — students, parents, teachers and neighbours.</p></article>
       </div>
     </div>
   </section>

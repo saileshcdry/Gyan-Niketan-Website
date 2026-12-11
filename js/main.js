@@ -233,28 +233,6 @@
     forEach(nums, function (n) { io.observe(n); });
   }
 
-  function initReveal() {
-    var els = document.querySelectorAll('.reveal');
-    if (!els.length) return;
-    if (!('IntersectionObserver' in window) ||
-        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-      forEach(els, function (el) { el.classList.add('is-visible', 'done'); });
-      return;
-    }
-    var io = new IntersectionObserver(function (entries) {
-      forEach(entries, function (e) {
-        if (!e.isIntersecting) return;
-        var el = e.target;
-        el.classList.add('is-visible');
-        io.unobserve(el);
-        /* once the entrance is over, hand the element back to its
-           (faster) hover transitions */
-        setTimeout(function () { el.classList.add('done'); }, 900);
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    forEach(els, function (el) { io.observe(el); });
-  }
-
   function initToTop() {
     var btn = document.getElementById('to-top');
     if (!btn) return;
@@ -1277,6 +1255,197 @@
     });
   }
 
+
+  /* ---------------------------------------------------------
+     16. THE SCROLL MOMENT — one rAF loop for the whole page
+     ---------------------------------------------------------
+     Rule of the house (patterns/engine.md): a single requestAnimationFrame
+     loop. Each scroll-driven section reads its own progress and writes
+     styles straight onto its elements. No transition is ever put on a
+     property the loop writes; nothing goes through state.
+     --------------------------------------------------------- */
+
+  var scrollMath = {
+    clamp: function (v, min, max) {
+      min = min === undefined ? 0 : min;
+      max = max === undefined ? 1 : max;
+      return Math.min(max, Math.max(min, v));
+    },
+    range: function (v, a, b) { return scrollMath.clamp((v - a) / (b - a)); },
+    easeOutCubic: function (t) { return 1 - Math.pow(1 - t, 3); }
+  };
+
+  /* Progress through a tall section whose child is position: sticky. */
+  function pinProgress(el) {
+    var rect = el.getBoundingClientRect();
+    var vh = window.innerHeight || 0;
+    return { p: scrollMath.clamp(-rect.top / Math.max(1, rect.height - vh)), rect: rect, vh: vh };
+  }
+
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  /* The reel: sideways frames on a pinned stage. */
+  function initReel() {
+    var stage = document.querySelector('#school-life');
+    if (!stage) return;
+
+    var track = stage.querySelector('.reel__track');
+    var cards = Array.prototype.slice.call(stage.querySelectorAll('.reel__card'));
+    var imgs = cards.map(function (c) { return c.querySelector('img'); });
+    var bar = stage.querySelector('.bar > span');
+    var now = stage.querySelector('.now');
+    if (!track || !cards.length) return;
+
+    var last = -1;
+    var wide = window.innerWidth > 767;
+    var travel = 0;
+    var firstCentre = 0;
+    var lastCentre = 0;
+    var startAnchor = 0;
+    var endAnchor = 0;
+
+    /* Two anchors define the whole strip:
+         k=0  the FIRST frame's centre sits in the free area beside the panel
+         k=1  the LAST frame's centre sits on the focus line
+       Travel is the distance between those two anchors — which is what
+       makes the slide correct even though the frames differ in width. */
+    var FOCUS = 0.62;   /* where a held frame sits, as a fraction of vw */
+
+    function introWidth() {
+      var intro = stage.querySelector('.reel__intro');
+      return intro ? intro.getBoundingClientRect().width : 0;
+    }
+
+    function measure() {
+      /* layout geometry only: offset* is unaffected by the transform and
+         scale this loop writes */
+      var lefts = [];
+      var w = cards[0].offsetWidth;
+      for (var i = 0; i < cards.length; i++) {
+        lefts.push(cards[i].offsetLeft);
+      }
+      firstCentre = lefts[0] + w / 2;
+
+      var last = cards[cards.length - 1];
+      lastCentre = lefts[lefts.length - 1] + last.offsetWidth / 2;
+
+      /* k=0: first frame centred in the space right of the panel */
+      startAnchor = (introWidth() + window.innerWidth) / 2;
+
+      /* k=1: last frame centred on the focus line */
+      endAnchor = window.innerWidth * FOCUS;
+
+      travel = Math.max(0, (startAnchor - firstCentre) - (endAnchor - lastCentre));
+    }
+
+    function render(p) {
+      var vw = window.innerWidth;
+      var k = scrollMath.range(p, 0.04, 0.96);
+      var introW = introWidth();
+
+      /* the strip's own translate: anchor the first frame, then slide by k */
+      var x = ((introW + vw) / 2) - firstCentre - k * travel;
+      track.style.transform = 'translate3d(' + x.toFixed(2) + 'px, -50%, 0)';
+
+      var focus = vw * FOCUS;
+      var nearest = 0;
+      var best = Infinity;
+      /* read all rects first, then write — one layout pass per frame */
+      var rects = cards.map(function (c) { return c.getBoundingClientRect(); });
+      rects.forEach(function (r, i) {
+        var off = (r.left + r.width / 2 - focus) / vw;
+        var a = scrollMath.clamp(Math.abs(off) * 1.6);
+        cards[i].style.opacity = String(1 - a * 0.55);
+        cards[i].style.transform = 'scale(' + (1 - a * 0.07).toFixed(3) + ')';
+        if (imgs[i]) {
+          imgs[i].style.transform =
+            'translate3d(' + (off * -60).toFixed(2) + 'px,0,0) scale(1.15)';
+        }
+        if (Math.abs(off) < best) { best = Math.abs(off); nearest = i; }
+      });
+
+      if (bar) bar.style.transform = 'scaleX(' + k.toFixed(3) + ')';
+      if (now) now.textContent = String(Math.min(nearest + 1, cards.length)).padStart(2, '0');
+    }
+
+    function frame() {
+      if (!wide) return;
+      var pin = pinProgress(stage);
+      if (pin.rect.bottom < 0 || pin.rect.top > pin.vh) return;
+      if (Math.abs(pin.p - last) < 0.00005) return;
+      last = pin.p;
+      render(pin.p);
+    }
+
+    window.addEventListener('resize', function () {
+      wide = window.innerWidth > 767;
+      last = -1;
+      measure();
+      if (!wide) {
+        track.style.transform = '';
+        cards.forEach(function (c) { c.style.opacity = ''; c.style.transform = ''; });
+        imgs.forEach(function (i) { if (i) i.style.transform = ''; });
+      }
+    }, { passive: true });
+
+    /* reduced motion: the stage un-pins in CSS, so show every frame */
+    measure();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { measure(); last = -1; frame(); });
+    }
+    if (reducedMotion()) { render(0); return; }
+    requestAnimationFrame(frame);
+    window.addEventListener('scroll', function () { requestAnimationFrame(frame); }, { passive: true });
+    requestAnimationFrame(function () { last = -1; frame(); });
+  }
+
+  /* The wordmark is sized by measurement, not by a vw guess.
+     The span is inline-block, so its width is the text's own width —
+     scrollWidth on a block box would return the container and the fit
+     would silently do nothing. */
+  function initWordmark() {
+    var mark = document.querySelector('.wordmark span');
+    if (!mark) return;
+
+    function fit() {
+      var box = mark.parentElement.clientWidth;
+      if (!box) return;
+      mark.style.fontSize = '100px';
+      var at = Math.ceil(mark.getBoundingClientRect().width);
+      if (!at) return;
+      /* leave a hair of slack so sub-pixel rounding cannot clip the tail */
+      var size = Math.min((box / at) * 100 * 0.995, 260);
+      mark.style.fontSize = size.toFixed(2) + 'px';
+    }
+
+    fit();
+    window.addEventListener('resize', fit, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(fit);
+    }
+  }
+
+  /* Reveals: hide only once JS is present, so no-JS shows everything. */
+  function initReveals() {
+    var els = document.querySelectorAll('[data-reveal]');
+    if (!els.length) return;
+    document.documentElement.classList.add('js');
+    if (!('IntersectionObserver' in window) || reducedMotion()) {
+      forEach(els, function (el) { el.classList.add('is-in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      forEach(entries, function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+    forEach(els, function (el) { io.observe(el); });
+  }
+
   /* ---------------------------------------------------------
      15. Boot
      --------------------------------------------------------- */
@@ -1288,7 +1457,9 @@
     guard('language-toggle', initLangToggle);
     guard('sticky-header', initStickyHeader);
     guard('counters', initCounters);
-    guard('reveal', initReveal);
+    guard('reveals', initReveals);
+    guard('reel', initReel);
+    guard('wordmark', initWordmark);
     guard('back-to-top', initToTop);
     guard('scroll-progress', initScrollProgress);
     guard('ridge-parallax', initRidgeParallax);

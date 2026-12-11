@@ -2,7 +2,7 @@
 <html lang="en" data-lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -27,10 +27,9 @@
 <meta name="twitter:title" content="Academics | Gyan Niketan English Secondary School">
 <meta name="twitter:description" content="NEB-aligned English-medium curriculum from Nursery to Class 10: whiteboards in every classroom, smart boards in the senior classes, fans in every room, science and computer labs.">
 <meta name="twitter:image" content="https://saileshcdry.github.io/Gyan-Niketan-Website/assets/photos/school.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" href="assets/fonts/manrope-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/manrope-400.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body data-page="academics">
 
@@ -58,10 +57,10 @@
         <p class="section-sub" data-i18n="acad.grades.sub">Every stage is designed around the developmental needs of the child.</p>
       </div>
       <div class="card-grid card-grid-2">
-        <article class="value-card reveal"><svg class="ic"><use href="#i-users"/></svg><h3 data-i18n="acad.grades.g1.t">Pre-Primary (Nursery – UKG)</h3><p data-i18n="acad.grades.g1.d">Play-based learning, phonics, storytelling, rhymes and early numeracy in a warm, safe space.</p></article>
-        <article class="value-card reveal"><svg class="ic"><use href="#i-book"/></svg><h3 data-i18n="acad.grades.g2.t">Primary (Classes 1 – 5)</h3><p data-i18n="acad.grades.g2.d">Strong foundation in English, Nepali, Maths, Science, Social Studies and Computer.</p></article>
-        <article class="value-card reveal"><svg class="ic"><use href="#i-flask"/></svg><h3 data-i18n="acad.grades.g3.t">Lower Secondary (Classes 6 – 8)</h3><p data-i18n="acad.grades.g3.d">Subject specialisation begins, with lab work, projects and regular assessments.</p></article>
-        <article class="value-card reveal"><svg class="ic"><use href="#i-trophy"/></svg><h3 data-i18n="acad.grades.g4.t">Secondary (Classes 9 – 10)</h3><p data-i18n="acad.grades.g4.d">NEB-aligned curriculum preparing students for the SEE examination and beyond.</p></article>
+        <article class="value-card" data-reveal><svg class="ic"><use href="#i-users"/></svg><h3 data-i18n="acad.grades.g1.t">Pre-Primary (Nursery – UKG)</h3><p data-i18n="acad.grades.g1.d">Play-based learning, phonics, storytelling, rhymes and early numeracy in a warm, safe space.</p></article>
+        <article class="value-card" data-reveal><svg class="ic"><use href="#i-book"/></svg><h3 data-i18n="acad.grades.g2.t">Primary (Classes 1 – 5)</h3><p data-i18n="acad.grades.g2.d">Strong foundation in English, Nepali, Maths, Science, Social Studies and Computer.</p></article>
+        <article class="value-card" data-reveal><svg class="ic"><use href="#i-flask"/></svg><h3 data-i18n="acad.grades.g3.t">Lower Secondary (Classes 6 – 8)</h3><p data-i18n="acad.grades.g3.d">Subject specialisation begins, with lab work, projects and regular assessments.</p></article>
+        <article class="value-card" data-reveal><svg class="ic"><use href="#i-trophy"/></svg><h3 data-i18n="acad.grades.g4.t">Secondary (Classes 9 – 10)</h3><p data-i18n="acad.grades.g4.d">NEB-aligned curriculum preparing students for the SEE examination and beyond.</p></article>
       </div>
     </div>
   </section>
@@ -104,22 +103,22 @@
         <p class="section-sub" data-i18n="acad.room.sub">Practicals need equipment, and daily lessons need a surface you can read from the back of the room.</p>
       </div>
       <div class="spec-grid">
-        <article class="spec reveal">
+        <article class="spec" data-reveal>
           <span class="spec-num" aria-hidden="true">01</span>
           <h3 data-i18n="room.w1.t">A whiteboard in every classroom</h3>
           <p data-i18n="room.w1.d">Every classroom has a full-width whiteboard, so the working stays clean, bright and legible from the back row — and no chalk dust ends up on uniforms or in young lungs.</p>
         </article>
-        <article class="spec reveal">
+        <article class="spec" data-reveal>
           <span class="spec-num" aria-hidden="true">02</span>
           <h3 data-i18n="room.s1.t">Smart boards in the senior classes</h3>
           <p data-i18n="room.s1.d">Selected classrooms are fitted with interactive smart boards, used for diagrams, digital lessons and video — the practical middle ground between a whiteboard and a computer lab.</p>
         </article>
-        <article class="spec reveal">
+        <article class="spec" data-reveal>
           <span class="spec-num" aria-hidden="true">03</span>
           <h3 data-i18n="room.f1.t">A ceiling fan in every room</h3>
           <p data-i18n="room.f1.d">Every classroom is fitted with ceiling fans. In a Parsa summer this is not a luxury: it is the difference between a lesson that lands and one that does not.</p>
         </article>
-        <article class="spec reveal">
+        <article class="spec" data-reveal>
           <span class="spec-num" aria-hidden="true">04</span>
           <h3 data-i18n="room.lab.t">Labs, library and computer suite</h3>
           <p data-i18n="room.lab.d">Alongside the classrooms: physics, chemistry and biology labs, a library, and a computer suite used from Class 6 upward.</p>
@@ -136,12 +135,12 @@
         <h2 data-i18n="acad.clubs.title">Clubs &amp; Extracurricular Activities</h2>
       </div>
       <div class="card-grid card-grid-3">
-        <article class="club-card reveal"><svg class="ic"><use href="#i-flask"/></svg><h3 data-i18n="acad.clubs.c1.t">Science Club</h3><p data-i18n="acad.clubs.c1.d">Experiments, exhibitions and science fairs throughout the year.</p></article>
-        <article class="club-card reveal"><svg class="ic"><use href="#i-trophy"/></svg><h3 data-i18n="acad.clubs.c2.t">Sports Club</h3><p data-i18n="acad.clubs.c2.d">Football, volleyball, athletics and inter-house tournaments.</p></article>
-        <article class="club-card reveal"><svg class="ic"><use href="#i-users"/></svg><h3 data-i18n="acad.clubs.c3.t">Cultural Club</h3><p data-i18n="acad.clubs.c3.d">Music, dance, drama and celebration of Nepali festivals and traditions.</p></article>
-        <article class="club-card reveal"><svg class="ic"><use href="#i-book"/></svg><h3 data-i18n="acad.clubs.c4.t">Computer Club</h3><p data-i18n="acad.clubs.c4.d">Coding basics, digital literacy and IT projects.</p></article>
-        <article class="club-card reveal"><svg class="ic"><use href="#i-shield"/></svg><h3 data-i18n="acad.clubs.c5.t">Debate &amp; Quiz</h3><p data-i18n="acad.clubs.c5.d">Public speaking, debate and inter-school quiz competitions.</p></article>
-        <article class="club-card reveal"><svg class="ic"><use href="#i-globe"/></svg><h3 data-i18n="acad.clubs.c6.t">Eco Club</h3><p data-i18n="acad.clubs.c6.d">Tree planting, cleanliness drives and environmental awareness.</p></article>
+        <article class="club-card" data-reveal><svg class="ic"><use href="#i-flask"/></svg><h3 data-i18n="acad.clubs.c1.t">Science Club</h3><p data-i18n="acad.clubs.c1.d">Experiments, exhibitions and science fairs throughout the year.</p></article>
+        <article class="club-card" data-reveal><svg class="ic"><use href="#i-trophy"/></svg><h3 data-i18n="acad.clubs.c2.t">Sports Club</h3><p data-i18n="acad.clubs.c2.d">Football, volleyball, athletics and inter-house tournaments.</p></article>
+        <article class="club-card" data-reveal><svg class="ic"><use href="#i-users"/></svg><h3 data-i18n="acad.clubs.c3.t">Cultural Club</h3><p data-i18n="acad.clubs.c3.d">Music, dance, drama and celebration of Nepali festivals and traditions.</p></article>
+        <article class="club-card" data-reveal><svg class="ic"><use href="#i-book"/></svg><h3 data-i18n="acad.clubs.c4.t">Computer Club</h3><p data-i18n="acad.clubs.c4.d">Coding basics, digital literacy and IT projects.</p></article>
+        <article class="club-card" data-reveal><svg class="ic"><use href="#i-shield"/></svg><h3 data-i18n="acad.clubs.c5.t">Debate &amp; Quiz</h3><p data-i18n="acad.clubs.c5.d">Public speaking, debate and inter-school quiz competitions.</p></article>
+        <article class="club-card" data-reveal><svg class="ic"><use href="#i-globe"/></svg><h3 data-i18n="acad.clubs.c6.t">Eco Club</h3><p data-i18n="acad.clubs.c6.d">Tree planting, cleanliness drives and environmental awareness.</p></article>
       </div>
     </div>
   </section>

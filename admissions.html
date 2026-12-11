@@ -2,7 +2,7 @@
 <html lang="en" data-lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -28,10 +28,9 @@
 <meta name="twitter:description" content="Admissions open for Nursery to Class 10. Apply online — Gyan Niketan English Secondary School, Badan Nagar, Parsa-32.">
 <meta name="twitter:image" content="https://saileshcdry.github.io/Gyan-Niketan-Website/assets/photos/school.jpg">
 <meta name="keywords" content="admissions, English boarding school Parsa, Gyan Niketan admission, school admission Nepal">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" href="assets/fonts/manrope-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/manrope-400.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body data-page="admissions">
 
@@ -62,22 +61,22 @@
         <h2 data-i18n="admis.steps.title">Four Simple Steps</h2>
       </div>
       <div class="card-grid card-grid-2">
-        <article class="step-card reveal">
+        <article class="step-card" data-reveal>
           <span class="step-num">1</span>
           <h3 data-i18n="admis.steps.s1.t">Submit Enquiry</h3>
           <p data-i18n="admis.steps.s1.d">Fill the online form or visit the school office.</p>
         </article>
-        <article class="step-card reveal">
+        <article class="step-card" data-reveal>
           <span class="step-num">2</span>
           <h3 data-i18n="admis.steps.s2.t">Interaction</h3>
           <p data-i18n="admis.steps.s2.d">A short, friendly meeting with the child and parents.</p>
         </article>
-        <article class="step-card reveal">
+        <article class="step-card" data-reveal>
           <span class="step-num">3</span>
           <h3 data-i18n="admis.steps.s3.t">Document Check</h3>
           <p data-i18n="admis.steps.s3.d">Submit the required documents listed above.</p>
         </article>
-        <article class="step-card reveal">
+        <article class="step-card" data-reveal>
           <span class="step-num">4</span>
           <h3 data-i18n="admis.steps.s4.t">Confirm Seat</h3>
           <p data-i18n="admis.steps.s4.d">Pay the admission fee and receive the class schedule.</p>
