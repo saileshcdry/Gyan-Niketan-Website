@@ -2413,34 +2413,17 @@ strong { font-weight: 600; }
 .hero-photo   { animation: gnKenBurns 18s var(--ease-out) both; }
 
 /* ---------- scroll reveal ----------
-   .reveal handles the entrance; .done is added afterwards so hover
-   transitions on the same cards are not stuck at .7s. */
-.reveal {
-  opacity: 0;
-  transform: translateY(22px);
-  transition:
-    opacity var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms),
-    transform var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms);
-}
-.reveal.is-visible { opacity: 1; transform: none; }
-.reveal.is-visible.done {
-  transition:
-    transform var(--dur) var(--ease-out),
-    box-shadow var(--dur) var(--ease-out),
-    border-color var(--dur) var(--ease-out),
-    background var(--dur) var(--ease-out);
-}
-/* stagger children inside grids without any JS index bookkeeping */
-.card-grid > .reveal:nth-child(2), .feature-grid > .reveal:nth-child(2),
-.testi-grid > .reveal:nth-child(2), .stats-grid > .reveal:nth-child(2) { --reveal-delay: 70ms; }
-.card-grid > .reveal:nth-child(3), .feature-grid > .reveal:nth-child(3),
-.testi-grid > .reveal:nth-child(3), .stats-grid > .reveal:nth-child(3) { --reveal-delay: 140ms; }
-.card-grid > .reveal:nth-child(4), .feature-grid > .reveal:nth-child(4) { --reveal-delay: 210ms; }
-.card-grid > .reveal:nth-child(5), .feature-grid > .reveal:nth-child(5) { --reveal-delay: 280ms; }
-.card-grid > .reveal:nth-child(6), .feature-grid > .reveal:nth-child(6) { --reveal-delay: 350ms; }
-.campus-grid > .reveal:nth-child(2), .spec-grid > .reveal:nth-child(2) { --reveal-delay: 90ms; }
-.campus-grid > .reveal:nth-child(3), .spec-grid > .reveal:nth-child(3) { --reveal-delay: 180ms; }
-.spec-grid > .reveal:nth-child(4) { --reveal-delay: 270ms; }
+   [data-reveal] (section 36) is the single reveal system. */
+
+/* stagger the reveal system from section 36 by grid position */
+.stats-grid > [data-reveal]:nth-child(3),
+.testi-grid > [data-reveal]:nth-child(3) { --i: 2; }
+.card-grid > [data-reveal]:nth-child(4),
+.feature-grid > [data-reveal]:nth-child(4) { --i: 3; }
+.card-grid > [data-reveal]:nth-child(5),
+.feature-grid > [data-reveal]:nth-child(5) { --i: 4; }
+.card-grid > [data-reveal]:nth-child(6),
+.feature-grid > [data-reveal]:nth-child(6) { --i: 5; }
 
 /* ---------- header ---------- */
 .site-header { transition: box-shadow var(--dur) ease, background var(--dur) ease; }
@@ -4003,4 +3986,89 @@ strong { font-weight: 600; }
 }
 @media (min-width: 900px) {
   .cta-band-actions { justify-content: flex-end; padding-bottom: .35rem; }
+}
+
+/* =========================================================
+   45. INTERIOR CARDS — one surface, one hairline, an index.
+   Value / club / step / contact / faculty / value cards all
+   share this so the site reads as one object.
+   ========================================================= */
+.value-card, .club-card, .step-card, .contact-card, .faculty-card, .notice-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: clamp(22px, 2.6vw, 32px);
+  box-shadow: none;
+  position: relative;
+  transition: border-color .22s ease, background-color .22s ease;
+}
+@media (hover: hover) {
+  .value-card:hover, .club-card:hover, .step-card:hover,
+  .contact-card:hover, .faculty-card:hover, .notice-card:hover {
+    border-color: var(--line-strong);
+  }
+}
+.value-card .ic, .club-card .ic, .step-card .ic {
+  width: 1.35rem;
+  height: 1.35rem;
+  color: var(--coral-700);
+  margin-bottom: 1rem;
+}
+.value-card h3, .club-card h3, .step-card h3 {
+  font-size: clamp(1.02rem, 1.5vw, 1.16rem);
+  font-weight: 600;
+  letter-spacing: -.015em;
+  margin: 0 0 .5rem;
+}
+.value-card p, .club-card p, .step-card p {
+  color: var(--gray-500);
+  font-size: .93rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* numbered steps read as a sequence, not as cards */
+.step-card { counter-increment: stepcount; }
+.step-card::before {
+  content: "0" counter(stepcount);
+  position: absolute;
+  top: clamp(18px, 2.2vw, 26px);
+  right: clamp(18px, 2.2vw, 26px);
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  letter-spacing: .12em;
+  color: var(--coral-700);
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   46. MOBILE REFINEMENTS
+   ========================================================= */
+@media (max-width: 599px) {
+  .hero-title, .page-hero h1 { font-size: clamp(2.3rem, 10.4vw, 3.1rem); }
+  .page-hero { padding: clamp(30px, 7vw, 52px) 0 clamp(38px, 9vw, 64px); }
+  .page-hero h1 { font-size: clamp(1.75rem, 8.4vw, 2.5rem); }
+  .hero { min-height: 0; padding-bottom: clamp(34px, 7vh, 56px); }
+  .hero-foot { padding-top: clamp(22px, 4vh, 34px); }
+  .hero-points { font-size: .6rem; gap: 8px 18px; }
+  .wordmark { padding: 14px 0; }
+  .stats-grid .stat { padding: 16px 12px; }
+  .readout dd { font-size: 1.5rem; }
+  .testi-card { padding: 1.5rem 0; }
+  .cta-band { padding: clamp(42px, 11vw, 64px) 0; }
+  .cta-band-actions { width: 100%; }
+  .cta-band-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .feature-card { grid-template-columns: 2.6rem minmax(0, 1fr); }
+  .feature-card .feature-icon { width: 2.2rem; height: 2.2rem; }
+  .feature-card .feature-icon .ic { width: .9rem; height: .9rem; }
+  .feature-card p { padding-right: 2.4rem; }
+}
+
+/* =========================================================
+   47. WIDE SCREENS — cap the measure, keep the air
+   ========================================================= */
+@media (min-width: 1600px) {
+  :root { --maxw: 1360px; }
+  .hero-title { font-size: clamp(4.2rem, 5.6vw, 6.5rem); }
+  .hero-copy, .hero-foot { padding-left: clamp(24px, 5vw, 64px); padding-right: clamp(24px, 5vw, 64px); }
 }

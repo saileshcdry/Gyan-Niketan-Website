@@ -233,28 +233,6 @@
     forEach(nums, function (n) { io.observe(n); });
   }
 
-  function initReveal() {
-    var els = document.querySelectorAll('.reveal');
-    if (!els.length) return;
-    if (!('IntersectionObserver' in window) ||
-        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-      forEach(els, function (el) { el.classList.add('is-visible', 'done'); });
-      return;
-    }
-    var io = new IntersectionObserver(function (entries) {
-      forEach(entries, function (e) {
-        if (!e.isIntersecting) return;
-        var el = e.target;
-        el.classList.add('is-visible');
-        io.unobserve(el);
-        /* once the entrance is over, hand the element back to its
-           (faster) hover transitions */
-        setTimeout(function () { el.classList.add('done'); }, 900);
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    forEach(els, function (el) { io.observe(el); });
-  }
-
   function initToTop() {
     var btn = document.getElementById('to-top');
     if (!btn) return;
@@ -1471,7 +1449,6 @@
     guard('language-toggle', initLangToggle);
     guard('sticky-header', initStickyHeader);
     guard('counters', initCounters);
-    guard('reveal', initReveal);
     guard('reveals', initReveals);
     guard('reel', initReel);
     guard('wordmark', initWordmark);
