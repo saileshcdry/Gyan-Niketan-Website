@@ -990,6 +990,7 @@
     galleryGrid.innerHTML = list.length ? list.map(function (g) {
       var title = g['title_' + l] || g.title_en || '';
       return '<figure class="gallery-item" data-gallery-id="' + escapeHtml(g.id) + '" tabindex="0" role="button"' +
+        ' style="--i: ' + Math.min(list.indexOf(g), 5) + '"' +
         ' aria-label="' + escapeHtml(title) + '">' +
         '<div class="gallery-thumb">' +
           '<img src="' + escapeHtml(g.src) + '" alt="' + escapeHtml(title) + '" loading="lazy" decoding="async">' +
@@ -997,6 +998,33 @@
         '<figcaption>' + escapeHtml(title) + '</figcaption>' +
       '</figure>';
     }).join('') : emptyState(t('gal.empty'));
+
+    revealPlates(galleryGrid);
+  }
+
+  /* The gallery is built by script, so it cannot use the [data-reveal]
+     observer: that one runs once at boot and would never see these nodes.
+     This wipes each plate open from the top edge as it enters the
+     viewport, and adds the class the stylesheet expects. */
+  function revealPlates(root) {
+    var plates = root.querySelectorAll('.gallery-item');
+    if (!plates.length) return;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !('IntersectionObserver' in window)) {
+      forEach(plates, function (p) { p.classList.add('plate-reveal', 'is-in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    forEach(plates, function (p) {
+      p.classList.add('plate-reveal');
+      io.observe(p);
+    });
   }
 
   /* Categories with no photos are hidden instead of leading to an
@@ -1357,8 +1385,11 @@
       rects.forEach(function (r, i) {
         var off = (r.left + r.width / 2 - focus) / vw;
         var a = scrollMath.clamp(Math.abs(off) * 1.6);
-        cards[i].style.opacity = String(1 - a * 0.55);
-        cards[i].style.transform = 'scale(' + (1 - a * 0.07).toFixed(3) + ')';
+        /* Dim only a little. The build this replaced dropped neighbouring
+           frames to 45% opacity, which read as "the photographs are faded"
+           rather than as depth. 0.82 keeps every frame legible and vivid. */
+        cards[i].style.opacity = String(1 - a * 0.18);
+        cards[i].style.transform = 'scale(' + (1 - a * 0.05).toFixed(3) + ')';
         if (imgs[i]) {
           imgs[i].style.transform =
             'translate3d(' + (off * -60).toFixed(2) + 'px,0,0) scale(1.15)';
@@ -1430,10 +1461,16 @@
   /* Reveals: hide only once JS is present, so no-JS shows everything. */
   function initReveals() {
     var els = document.querySelectorAll('[data-reveal]');
-    if (!els.length) return;
+    /* the eyebrow hairlines ride this same observer: they grow from
+       nothing as their section arrives, rather than being static type
+       furniture above every heading. */
+    var marks = document.querySelectorAll('.eyebrow');
+    forEach(marks, function (m) { m.classList.add('rule-draw'); });
+    if (!els.length && !marks.length) return;
     document.documentElement.classList.add('js');
     if (!('IntersectionObserver' in window) || reducedMotion()) {
       forEach(els, function (el) { el.classList.add('is-in'); });
+      forEach(marks, function (m) { m.classList.add('is-in'); });
       return;
     }
     var io = new IntersectionObserver(function (entries) {
@@ -1444,6 +1481,7 @@
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
     forEach(els, function (el) { io.observe(el); });
+    forEach(marks, function (m) { io.observe(m); });
   }
 
   /* ---------------------------------------------------------
