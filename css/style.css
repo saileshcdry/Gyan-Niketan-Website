@@ -4163,3 +4163,146 @@ strong { font-weight: 600; }
   .nav-list { gap: 15px; }
   .header-inner { gap: 16px; }
 }
+
+/* =========================================================
+   50. GALLERY — a pair of plates, not a card grid.
+   With two real photographs, framing each one in a box is the
+   thing that made the old page look like a template. The plates
+   bleed into the column rule and the caption sits under a
+   hairline, so the pair reads as a spread.
+   ========================================================= */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 44px);
+}
+.gallery-item {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  cursor: pointer;
+  display: grid;
+  grid-template-rows: auto auto;
+}
+.gallery-thumb {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--gray-100);
+  aspect-ratio: 4 / 3;
+}
+.gallery-thumb img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .7s var(--ease-soft);
+}
+@media (hover: hover) {
+  .gallery-item:hover .gallery-thumb img,
+  .gallery-item:focus-visible .gallery-thumb img { transform: scale(1.04); }
+}
+.gallery-item figcaption {
+  margin-top: .95rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: .63rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.gallery-item:focus-visible { outline: 2px solid var(--coral-700); outline-offset: 6px; }
+@media (min-width: 760px) {
+  .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* the spread: a taller left plate, a wider right one, offset downward */
+  .gallery-grid .gallery-item:nth-child(odd) .gallery-thumb { aspect-ratio: 4 / 5; }
+  .gallery-grid .gallery-item:nth-child(even) { margin-top: clamp(28px, 5vw, 76px); }
+  .gallery-grid .gallery-item:nth-child(even) .gallery-thumb { aspect-ratio: 4 / 3.4; }
+}
+
+/* the filter row: chips at 2px radius, mono, one active */
+.gallery-filters, .notice-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: clamp(1.8rem, 3vw, 2.8rem);
+}
+.gallery-filters button, .notice-filters button {
+  font-family: var(--font-mono);
+  font-size: .63rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gray-700);
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: color .2s ease, border-color .2s ease, background-color .2s ease;
+}
+.gallery-filters button:hover, .notice-filters button:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.gallery-filters button[aria-pressed="true"],
+.notice-filters button[aria-pressed="true"],
+.gallery-filters .is-active, .notice-filters .is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--frost);
+}
+
+/* =========================================================
+   51. NOTICES — a register of dated rows
+   ========================================================= */
+.notice-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.notice-card {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  padding: clamp(1.2rem, 2vw, 1.7rem) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .4rem 1.2rem;
+  align-items: start;
+}
+.notice-card:last-child { border-bottom: 1px solid var(--line); }
+.notice-card .notice-meta {
+  font-family: var(--font-mono);
+  font-size: .6rem;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--coral-700);
+  grid-column: 1;
+}
+.notice-card h3 {
+  grid-column: 1;
+  font-size: clamp(1rem, 1.5vw, 1.16rem);
+  font-weight: 600;
+  letter-spacing: -.015em;
+  margin: .35rem 0 .2rem;
+  max-width: 44ch;
+}
+.notice-card p { grid-column: 1; color: var(--gray-500); font-size: .92rem; line-height: 1.6; margin: 0; max-width: 62ch; }
+.notice-card .link-arrow {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  align-self: center;
+  margin: 0;
+  white-space: nowrap;
+}
+@media (max-width: 599px) {
+  .notice-card { grid-template-columns: minmax(0, 1fr); }
+  .notice-card .link-arrow { grid-column: 1; grid-row: auto; justify-self: start; margin-top: .6rem; }
+}
