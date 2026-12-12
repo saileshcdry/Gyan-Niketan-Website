@@ -155,6 +155,7 @@ const TRANSLATIONS = {
 
     /* Our Team page */
     'team.hero.tag': 'Our Team',
+    'team.grid.title': 'Our team',
     'team.hero.title': 'The People Behind Gyan Niketan',
     'team.hero.sub': 'Teachers, staff and leaders who know every student by name — and who show up for them every single day.',
     'team.member.3.name': 'Ajit Kumar Kushwaha',     'team.member.3.role': 'Accountant',
@@ -485,6 +486,7 @@ const TRANSLATIONS = {
 
     /* हाम्रो टोली पृष्ठ */
     'team.hero.tag': 'हाम्रो टोली',
+    'team.grid.title': 'हाम्रो टोली',
     'team.hero.title': 'ज्ञान निकेतनका मानिसहरू',
     'team.hero.sub': 'प्रत्येक विद्यार्थीलाई नामैले चिन्ने शिक्षक, कर्मचारी र नेतृत्व — जो हरेक दिन उनीहरूका लागि उपस्थित हुन्छन्।',
     'team.member.3.name': 'अजित कुमार कुशवाहा',     'team.member.3.role': 'लेखापाल',

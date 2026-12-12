@@ -1703,6 +1703,9 @@ h1 em, h2 em {
 
 .contact-card .contact-ic .ic { font-size: 1.25rem; }
 
+/* these were h4 in the markup, which skipped a heading level under the
+   section's h2; they are h3 now, so the selector follows them. */
+.contact-card h3,
 .contact-card h4 {
   margin: 0 0 .3rem;
   font-size: .82rem;
@@ -3298,6 +3301,13 @@ h1 em, h2 em {
   position: relative;
   background: var(--midnight);
   color: var(--cream);
+  /* the pinned stage's run length. `vh` first as the fallback: `svh` is not
+     universal, and when a browser does not understand it the whole inline
+     declaration used to be dropped, collapsing the stage to zero and taking
+     the reel with it. Declared here instead of inline so the fallback can
+     cascade. 520 / 100 = the five-and-a-bit screens the six frames need. */
+  height: 520vh;
+  height: 520svh;
 }
 
 .stage__pin {
@@ -3311,11 +3321,15 @@ h1 em, h2 em {
 }
 
 /* ---------- the reel ----------
-   The intro sits in a fixed left column. The strip is taller than the
-   viewport is wide, which is the point: it slides. At k=0 frame one sits
-   just right of the panel; at k=1 frame four is centred in the free area.
-   Nothing is sliced by a hard edge — frames emerge from a soft scrim. */
-.reel { position: relative; }
+   The intro sits in a fixed left column. The strip is wider than the
+   viewport, which is the point: it slides. At k=0 frame one sits just
+   right of the panel; at k=1 the last frame is centred in the free area.
+   Nothing is sliced by a hard edge — frames emerge from a soft scrim.
+
+   NOTE: this element is also `.stage__pin`. Never set position here —
+   see section 52. It was `position: relative` once and that single line
+   beat the pin's `position: sticky`, which froze the reel on frame one
+   and left the rest of the 520svh stage as blank space. */
 
 .reel__intro {
   position: absolute;
@@ -4899,4 +4913,24 @@ h1 em, h2 em {
 
 @media (prefers-reduced-motion: reduce) {
   .reel__swipe .ic { animation: none; }
+}
+
+/* =========================================================
+   55. SCREEN-READER ONLY
+   ---------------------------------------------------------
+   For the headings that must exist in the document outline but
+   must not appear on screen — a section heading the design has
+   decided not to draw. The text stays in the accessibility tree
+   and out of the layout.
+   ========================================================= */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
