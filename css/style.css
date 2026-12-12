@@ -4677,20 +4677,20 @@ h1 em, h2 em {
   outline-offset: -1px;
 }
 
-/* a soft colour wash behind the reel, so the dark stage is not a void */
-.stage { background: var(--midnight); }
-.stage__pin::before {
-  content: "";
-  position: absolute;
-  inset: -20% -10% auto auto;
-  width: 62vw;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(127, 194, 238, .16), transparent 62%);
-  pointer-events: none;
-  z-index: 0;
+/* a soft colour wash behind the reel, so the dark stage is not a void.
+   This lives on the STAGE, not on .stage__pin — see the note below. */
+.stage {
+  position: relative;
+  background: var(--midnight);
+  background-image: radial-gradient(62vw 62vw at 92% -20%, rgba(127, 194, 238, .16), transparent 62%);
 }
-.reel { position: relative; z-index: 1; }
+
+/* .stage__pin and .reel are THE SAME ELEMENT (<div class="stage__pin reel">).
+   A `.reel { position: relative; z-index: 1 }` rule added here once beat the
+   pin's own `position: sticky` on source order — identical specificity, and
+   this one came later — which silently killed the pin and froze the reel at
+   its first frame. Nothing else may set position or z-index on .reel. */
+.reel { isolation: isolate; }
 
 /* the wordmark gets a warm-to-cool sweep and a slow drift */
 .wordmark span {
