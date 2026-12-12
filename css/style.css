@@ -3311,11 +3311,15 @@ h1 em, h2 em {
 }
 
 /* ---------- the reel ----------
-   The intro sits in a fixed left column. The strip is taller than the
-   viewport is wide, which is the point: it slides. At k=0 frame one sits
-   just right of the panel; at k=1 frame four is centred in the free area.
-   Nothing is sliced by a hard edge — frames emerge from a soft scrim. */
-.reel { position: relative; }
+   The intro sits in a fixed left column. The strip is wider than the
+   viewport, which is the point: it slides. At k=0 frame one sits just
+   right of the panel; at k=1 the last frame is centred in the free area.
+   Nothing is sliced by a hard edge — frames emerge from a soft scrim.
+
+   NOTE: this element is also `.stage__pin`. Never set position here —
+   see section 52. It was `position: relative` once and that single line
+   beat the pin's `position: sticky`, which froze the reel on frame one
+   and left the rest of the 520svh stage as blank space. */
 
 .reel__intro {
   position: absolute;

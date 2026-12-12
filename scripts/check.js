@@ -522,11 +522,15 @@ function checkIdentity() {
      once; this stops it shipping again. */
   {
     const css = read('css/style.css');
+    /* strip comments first: a rule immediately after a comment block slips
+       a naive `(^|})` anchor, and that is exactly how the second copy of
+       this bug survived the first guard. */
+    const bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
     const offenders = [];
-    for (const m of css.matchAll(/(^|\})\s*\.reel\s*\{([^}]*)\}/g)) {
-      const body = m[2];
-      if (/(^|;|\s)position\s*:/.test(body)) offenders.push('.reel sets position');
-      if (/(^|;|\s)z-index\s*:/.test(body)) offenders.push('.reel sets z-index');
+    for (const m of bare.matchAll(/(?:^|[{};])\s*\.reel\s*\{([^}]*)\}/g)) {
+      const body = m[1];
+      if (/(?:^|;)\s*position\s*:/.test(body)) offenders.push('.reel sets position');
+      if (/(?:^|;)\s*z-index\s*:/.test(body)) offenders.push('.reel sets z-index');
     }
     if (offenders.length) {
       err(`css/style.css: ${offenders[0]} on the same element as .stage__pin, which overrides position: sticky and freezes the reel at frame 1`);
