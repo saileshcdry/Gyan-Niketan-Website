@@ -515,6 +515,28 @@ function checkIdentity() {
     if (!/'campus\.swipe'/.test(i18n)) err('js/i18n.js: campus.swipe is missing');
   }
 
+  /* .stage__pin and .reel are the same element. If any `.reel` rule sets
+     position or z-index it beats `.stage__pin { position: sticky }` on
+     source order (equal specificity, later wins) and the pin silently dies,
+     freezing the reel at its first frame. That exact regression shipped
+     once; this stops it shipping again. */
+  {
+    const css = read('css/style.css');
+    const offenders = [];
+    for (const m of css.matchAll(/(^|\})\s*\.reel\s*\{([^}]*)\}/g)) {
+      const body = m[2];
+      if (/(^|;|\s)position\s*:/.test(body)) offenders.push('.reel sets position');
+      if (/(^|;|\s)z-index\s*:/.test(body)) offenders.push('.reel sets z-index');
+    }
+    if (offenders.length) {
+      err(`css/style.css: ${offenders[0]} on the same element as .stage__pin, which overrides position: sticky and freezes the reel at frame 1`);
+    }
+    /* and the pin itself must still be sticky somewhere */
+    if (!/\.stage__pin\s*\{[^}]*position:\s*sticky/.test(css)) {
+      err('css/style.css: .stage__pin is no longer position: sticky, so the reel cannot pin');
+    }
+  }
+
   /* every photograph needs real alt text — they carry the page */
   for (const page of fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
     const html = read(page);
