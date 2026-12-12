@@ -464,6 +464,57 @@ function checkIdentity() {
     }
   }
 
+  /* The frame and the photograph must agree. A 640x800 portrait forced
+     into a 4/3 landscape box discards 40% of the picture and beheads the
+     building; this happened on about.html and read as "the image has been
+     cropped". Compare each framed <img>'s declared aspect against its
+     source file, and allow at most a 12% deviation — enough for a
+     deliberate trim, not enough to hide a portrait in a landscape box. */
+  {
+    const sizes = {};
+    const dim = (file) => {
+      if (sizes[file]) return sizes[file];
+      const buf = fs.readFileSync(path.join(ROOT, file));
+      /* JPEG SOF markers: 0xC0-0xCF, skipping C4/C8/CC */
+      let i = 2;
+      while (i < buf.length) {
+        if (buf[i] !== 0xff) { i++; continue; }
+        const m = buf[i + 1];
+        if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+          sizes[file] = { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
+          return sizes[file];
+        }
+        i += 2 + buf.readUInt16BE(i + 2);
+      }
+      return (sizes[file] = null);
+    };
+    for (const page of fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
+      const html = read(page);
+      for (const m of html.matchAll(/aspect-ratio:\s*([\d.]+)\s*\/\s*([\d.]+)[^>]*>\s*<picture>[\s\S]*?<img\s+src="(assets\/photos\/[^"]+)"/g)) {
+        const box = parseFloat(m[1]) / parseFloat(m[2]);
+        const d = dim(m[3]);
+        if (!d) continue;
+        const photo = d.w / d.h;
+        const dev = Math.abs(box - photo) / photo;
+        if (dev > 0.12) {
+          err(`${page}: ${m[3]} is ${d.w}x${d.h} (ar ${photo.toFixed(2)}) in a ${m[1]}/${m[2]} box (ar ${box.toFixed(2)}) — ${Math.round(dev * 100)}% of the picture is being cropped away`);
+        }
+      }
+    }
+  }
+
+  /* In the unpinned reel the strip is far wider than the viewport, so the
+     frames past the first two are unreachable without a prompt. The prompt
+     must exist, in both languages. */
+  {
+    const html = read('index.html');
+    if (!/reel__swipe/.test(html)) {
+      err('index.html: the reel has no swipe affordance, so on a phone or with reduced motion the frames past the first two cannot be found');
+    }
+    const i18n = read('js/i18n.js');
+    if (!/'campus\.swipe'/.test(i18n)) err('js/i18n.js: campus.swipe is missing');
+  }
+
   /* every photograph needs real alt text — they carry the page */
   for (const page of fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
     const html = read(page);
