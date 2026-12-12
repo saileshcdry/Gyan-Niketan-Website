@@ -188,6 +188,14 @@
           <span class="now">01</span> / 06
           <span class="bar"><span></span></span>
         </p>
+        <!-- In the no-pin fallback the strip is 3.4-4.1k px wide and only
+             one to three frames are on screen. Without this the remaining
+             frames are unreachable: they look like they simply are not
+             there. It is hidden whenever the pinned scroll is running. -->
+        <p class="reel__swipe" aria-hidden="true">
+          <span data-i18n="campus.swipe">Swipe for all six</span>
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+        </p>
       </div>
 
       <div class="reel__scrim" aria-hidden="true"></div>

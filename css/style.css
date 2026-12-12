@@ -3788,7 +3788,17 @@ h1 em, h2 em {
   background: var(--gray-100);
 }
 
-.photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* Default to the bottom of the frame, not the centre. These are
+     photographs of a building shot with a lot of sky above it: centring
+     the crop cut the building's ground floor off, which is the part that
+     shows the school in use. */
+  object-position: 50% 72%;
+}
 
 .welcome-card {
   position: absolute;
@@ -4818,4 +4828,75 @@ h1 em, h2 em {
   .js .eyebrow.rule-draw::before { transform: none; transition: none; }
   .stat-num em { animation: none; }
   .wordmark span { animation: none; }
+}
+
+/* =========================================================
+   54. THE REEL'S TWO MODES
+   ---------------------------------------------------------
+   The reel had a bug worth naming: on a phone, on a tablet, or
+   whenever the reader set "reduce motion", the pinned scroll was
+   switched off and the strip fell back to a plain horizontal
+   overflow. That strip is 3,386-4,086px wide against a 390-768px
+   viewport, so one to three of the six frames were on screen and
+   the rest were unreachable — they read as "missing photographs".
+
+   The fix is an affordance, not a bigger strip: say that it
+   scrolls, and give it scroll snapping so it always rests on a
+   whole frame instead of halfway between two.
+   ========================================================= */
+
+/* the prompt only exists in the unpinned modes */
+.reel__swipe { display: none; }
+
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .reel__swipe {
+    display: flex;
+    align-items: center;
+    gap: .6em;
+    margin: 0 0 1.1rem;
+    padding-left: clamp(18px, 4vw, 44px);
+    font-family: var(--font-mono);
+    font-size: .68rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ice-300);
+  }
+  .reel__swipe .ic {
+    width: 1.1em;
+    height: 1.1em;
+    animation: swipe-nudge 2.4s var(--ease-house) infinite;
+  }
+
+  /* the pinned bar is meaningless when there is no pin */
+  .reel__count .bar { display: none; }
+
+  /* rest on whole frames, and leave a frame of breathing room at the end */
+  .reel__viewport {
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: clamp(18px, 4vw, 44px);
+  }
+  .reel__track { --reel-h: min(46vh, 20rem); }
+  .reel__card { scroll-snap-align: start; }
+  /* the last card is the one that cannot reach `start` — there is no strip
+     left to scroll by the time it arrives — so it snaps to its own end and
+     carries the trailing gutter itself */
+  .reel__card--end {
+    width: min(72vw, 20rem);
+    scroll-snap-align: end;
+    padding-right: clamp(18px, 4vw, 44px);
+  }
+  .reel__track { padding-right: clamp(18px, 4vw, 44px); }
+
+  /* the bar still reads the position, it just is not a scroll indicator */
+  .reel__count { margin-bottom: 1rem; }
+}
+
+@keyframes swipe-nudge {
+  0%, 70%, 100% { transform: translateX(0); }
+  78%           { transform: translateX(4px); }
+  86%           { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel__swipe .ic { animation: none; }
 }
