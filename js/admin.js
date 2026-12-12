@@ -14,6 +14,11 @@
   var REPO_KEY   = 'gn-gh-repo';
   var BRANCH_KEY = 'gn-gh-branch';
   var NOTICE_CATS  = ['general', 'exam', 'holiday', 'event'];
+  /* The file input's `accept` attribute is a hint, not a check: a crafted
+     File object can carry any name. Only these become a repo path, so an
+     extension such as `../../.github/workflows/x` cannot reach the API. */
+  var PHOTO_EXT = ['jpg', 'jpeg', 'png', 'webp'];
+
   var GALLERY_CATS = ['school', 'classroom', 'lab', 'sports', 'event'];
   var API = 'https://api.github.com/repos/';
 
@@ -792,7 +797,20 @@
     reader.onload = function () {
       var base64 = reader.result.split(',')[1];
       var ext = file.name.split('.').pop().toLowerCase();
-      var filename = id + '.' + ext;
+      if (PHOTO_EXT.indexOf(ext) === -1) {
+        setStatus($('status'), 'That file type is not allowed. Use JPG, PNG or WebP.', 'error');
+        return;
+      }
+      /* `id` is typed into the form, and it becomes part of a repo path.
+         Reduce it to characters a filename can safely carry before it is
+         joined into `assets/gallery/…` — otherwise "g-1/../../x" decides
+         where the API writes. */
+      var safeId = String(id).replace(/[^A-Za-z0-9._-]/g, '-');
+      if (!safeId) {
+        setStatus($('status'), 'That photo needs a valid ID.', 'error');
+        return;
+      }
+      var filename = safeId + '.' + ext;
       var path = 'assets/gallery/' + filename;
       setStatus($('status'), 'Uploading photo…', 'info');
       var isReplace = existingSrc === path;

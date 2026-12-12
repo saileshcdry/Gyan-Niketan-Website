@@ -541,6 +541,57 @@ function checkIdentity() {
     }
   }
 
+  /* Security and structure regressions that are invisible on screen. */
+  {
+    /* headings must not skip a level: h1 -> h3 leaves a gap in the
+       outline that screen readers announce as a missing section. */
+    for (const page of fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
+      const levels = [...read(page).matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+      for (let i = 1; i < levels.length; i++) {
+        if (levels[i] > levels[i - 1] + 1) {
+          err(`${page}: heading jumps from h${levels[i - 1]} to h${levels[i]} — the outline skips a level`);
+        }
+      }
+    }
+
+    /* a new tab must not get a handle on this window */
+    for (const page of fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
+      for (const m of read(page).matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) {
+        if (!/rel="[^"]*(noopener|noreferrer)/.test(m[0])) {
+          err(`${page}: target="_blank" without rel="noopener" — ${m[0].slice(0, 60)}…`);
+        }
+      }
+    }
+
+    /* the CI token should be read-only unless a job needs more */
+    const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/checks.yml'), 'utf8');
+    if (!/^permissions:/m.test(wf)) {
+      err('.github/workflows/checks.yml: no permissions block, so the token keeps repo-default (possibly write) access');
+    }
+
+    /* GitHub Pages should serve the tree verbatim */
+    if (!exists('.nojekyll')) err('.nojekyll is missing, so GitHub Pages runs Jekyll over a plain static site');
+
+    /* the admin uploader turns a filename into a repo path: the extension
+       must be allowlisted and the id must be reduced to safe characters,
+       because `accept` on the input is only a hint. */
+    const admin = read('js/admin.js');
+    if (!/PHOTO_EXT\s*=/.test(admin)) {
+      err('js/admin.js: no photo extension allowlist, so a crafted filename decides where the upload is written');
+    }
+    if (!/replace\(\/\[\^A-Za-z0-9\._-\]/.test(admin)) {
+      err('js/admin.js: the gallery id is not sanitised before it becomes a repo path');
+    }
+
+    /* the pinned stage's run length needs a plain-vh fallback: a browser
+       that does not understand svh would otherwise drop the declaration
+       and collapse the stage. */
+    const css = read('css/style.css');
+    if (!/\.stage\s*\{[^}]*height:\s*\d+vh;/.test(css)) {
+      err('css/style.css: .stage has no plain-vh height fallback, so browsers without svh collapse the reel stage');
+    }
+  }
+
   /* every photograph needs real alt text — they carry the page */
   for (const page of fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
     const html = read(page);
